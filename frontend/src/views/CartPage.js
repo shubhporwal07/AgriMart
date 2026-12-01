@@ -65,6 +65,7 @@ export default function CartPage() {
   const [paidOrderId, setPaidOrderId] = useState('');
   const [checkoutStep, setCheckoutStep] = useState('cart'); // 'cart' | 'address'
   const [confirmedAmount, setConfirmedAmount] = useState(0);
+  const [confirmedCoupon, setConfirmedCoupon] = useState(null);
   const [hasSavedAddress, setHasSavedAddress] = useState(false);
 
   // Discount Coupons & Price Band State
@@ -385,6 +386,27 @@ export default function CartPage() {
     handleCheckout();
   };
 
+  const finalizeConfirmedOrder = (orderId, message) => {
+    setConfirmedAmount(grandTotal);
+    setConfirmedCoupon(
+      appliedCoupon && couponDiscountAmount > 0
+        ? {
+            code: appliedCoupon.code,
+            discountAmount: couponDiscountAmount,
+            discountPercentage: appliedCoupon.discountPercentage,
+          }
+        : null
+    );
+    setPaidOrderId(orderId);
+    setPaymentSuccess(true);
+    setCheckoutStep('cart');
+    setAppliedCoupon(null);
+    setCouponCodeInput('');
+    setCouponError('');
+    if (clearCart) clearCart();
+    showToast(message, 'success');
+  };
+
   const handlePaymentSuccess = async (response) => {
     setPaymentLoading(true);
     try {
@@ -408,13 +430,10 @@ export default function CartPage() {
       }
 
       await saveOrderToDatabase(response);
-      setConfirmedAmount(grandTotal);
-      setPaidOrderId(paymentId);
-      setPaymentSuccess(true);
-      setSandboxModalOpen(false);
-      setCheckoutStep('cart');
-      if (clearCart) clearCart();
-      showToast('Payment successful! Your certified farm inputs are scheduled for dispatch.', 'success');
+      finalizeConfirmedOrder(
+        paymentId,
+        'Payment successful! Your certified farm inputs are scheduled for dispatch.'
+      );
     } catch (err) {
       console.error('Payment completion error:', err);
       showToast('Error completing order. Please contact AgriMart support.', 'error');
@@ -485,8 +504,7 @@ export default function CartPage() {
     } catch (e) {
       console.error('Razorpay popup error:', e);
       setPaymentLoading(false);
-      showToast('Switched to AgriMart Verified Sandbox Gateway.', 'info');
-      setSandboxModalOpen(true);
+      showToast(e?.message || 'Unable to open payment gateway. Please try again or use Cash on Delivery.', 'error');
     }
   };
 
@@ -503,12 +521,11 @@ export default function CartPage() {
           razorpay_payment_id: codOrderId,
           paymentMethod: 'Cash on Delivery (COD)',
         });
-        setConfirmedAmount(grandTotal);
-        setPaidOrderId(codOrderId);
-        setPaymentSuccess(true);
-        if (clearCart) clearCart();
+        finalizeConfirmedOrder(
+          codOrderId,
+          'Cash on Delivery Order Placed Successfully! Pay on delivery.'
+        );
         setPaymentLoading(false);
-        showToast('Cash on Delivery Order Placed Successfully! Pay on delivery.', 'success');
         return;
       }
 
@@ -613,13 +630,13 @@ export default function CartPage() {
                   {formatPrice(confirmedAmount || grandTotal)}
                 </span>
               </div>
-              {couponDiscountAmount > 0 && appliedCoupon && (
+              {confirmedCoupon && (
                 <div className="flex items-center justify-between text-xs text-emerald-800 bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200">
                   <span className="font-bold flex items-center gap-1">
                     <Tag className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Coupon Savings ({appliedCoupon.code}):</span>
+                    <span>Coupon Savings ({confirmedCoupon.code}):</span>
                   </span>
-                  <span className="font-black text-emerald-700">− {formatPrice(couponDiscountAmount)} ({appliedCoupon.discountPercentage}% OFF)</span>
+                  <span className="font-black text-emerald-700">− {formatPrice(confirmedCoupon.discountAmount)} ({confirmedCoupon.discountPercentage}% OFF)</span>
                 </div>
               )}
               <div className="flex items-center justify-between text-xs">

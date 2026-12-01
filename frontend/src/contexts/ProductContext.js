@@ -1123,9 +1123,10 @@ export function ProductProvider({ children }) {
     return item ? item.quantity : 0;
   };
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
+    writeCartStorage([]);
     setCartItems([]);
-  };
+  }, []);
 
   const clearCartNotice = useCallback(() => {
     setCartNotice(null);
