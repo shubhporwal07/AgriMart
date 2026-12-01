@@ -170,7 +170,7 @@ export default function SidebarFilters({ className = '' }) {
                 exit="exit"
                 className="overflow-hidden"
               >
-                <div className="space-y-2 max-h-56 overflow-y-auto no-scrollbar pr-1 pt-0.5">
+                <div className="space-y-2 max-h-56 overflow-y-auto no-scrollbar px-1 py-0.5">
                   {categories.map((cat) => {
                     const isChecked = selectedCategories.includes(cat.name);
                     return (

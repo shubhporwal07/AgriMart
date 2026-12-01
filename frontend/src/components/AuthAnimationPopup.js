@@ -220,22 +220,18 @@ export default function AuthAnimationPopup() {
             aria-live="polite"
           >
             <div
-              className={`rounded-2xl p-4 shadow-[0_16px_36px_rgba(11,27,48,0.28)] border backdrop-blur-md flex items-center justify-between gap-3 text-white ${
+              className={`rounded-2xl p-4 shadow-[0_16px_36px_rgba(11,27,48,0.14)] border bg-white flex items-center justify-between gap-3 text-[#0B1B30] ${
                 toastNotice.type === 'logout'
-                  ? 'bg-gradient-to-r from-[#0B1B30] via-[#1A2E4C] to-[#0B1B30] border-rose-400/40'
-                  : 'bg-gradient-to-r from-[#0B1B30] via-[#142B4A] to-[#0B1B30] border-amber-300/40'
+                  ? 'border-rose-200'
+                  : 'border-amber-200/90'
               }`}
             >
               {/* Left Badge Icon */}
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold shadow-sm ${
-                  toastNotice.type === 'logout'
-                    ? 'bg-rose-500/25 text-rose-300 border border-rose-400/30'
-                    : 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/30'
-                }`}
+                className="w-10 h-10 rounded-xl bg-[#0B1B30] flex items-center justify-center shrink-0 font-bold shadow-sm"
               >
                 {toastNotice.type === 'logout' ? (
-                  <LogOut className="w-5 h-5 text-rose-300" />
+                  <LogOut className="w-5 h-5 text-rose-400" />
                 ) : (
                   <Sparkles className="w-5 h-5 text-[#FF9F43]" />
                 )}
@@ -245,22 +241,22 @@ export default function AuthAnimationPopup() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <span
-                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                       toastNotice.type === 'logout'
-                        ? 'bg-rose-500/20 text-rose-300'
-                        : 'bg-[#FF9F43]/20 text-[#FF9F43]'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-[#FAF5EB] text-[#E27B12] border-amber-200'
                     }`}
                   >
                     {toastNotice.type === 'logout' ? (isHindi ? '👋 सत्र समाप्त' : '👋 Session Ended') : (isHindi ? '🌾 प्रमाणित' : '🌾 Authenticated')}
                   </span>
                 </div>
-                <h4 className="font-headline font-bold text-sm text-white leading-tight truncate">
+                <h4 className="font-headline font-extrabold text-sm text-[#0B1B30] leading-tight truncate">
                   {toastNotice.title ||
                     (toastNotice.type === 'logout'
                       ? (isHindi ? 'सफलतापूर्वक लॉग आउट हुए' : 'Logged Out Successfully')
                       : (isHindi ? 'पुनः स्वागत है!' : 'Welcome Back!'))}
                 </h4>
-                <p className="text-xs text-slate-300 leading-normal line-clamp-1 mt-0.5">
+                <p className="text-xs text-[#5A6B82] leading-normal line-clamp-1 mt-0.5">
                   {toastNotice.message ||
                     (toastNotice.type === 'logout'
                       ? (isHindi ? 'आप सुरक्षित रूप से एग्रीमार्ट से बाहर निकल चुके हैं।' : 'You have safely signed out of AgriMart. See you again!')
@@ -273,7 +269,7 @@ export default function AuthAnimationPopup() {
                 type="button"
                 whileTap={iconTap}
                 onClick={() => setToastNotice(null)}
-                className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                className="p-1.5 rounded-full text-slate-400 hover:text-[#0B1B30] hover:bg-slate-100 transition-colors shrink-0"
                 aria-label="Dismiss notification"
               >
                 <X className="w-4 h-4" />

@@ -27,9 +27,9 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Initialize Razorpay
-let razorpayKeyId = process.env.RAZORPAY_KEY_ID || "rzp_test_1DP5mmOlF5G5ag";
-let razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET || "rzp_test_secret";
+// Initialize Razorpay strictly from environment variables
+let razorpayKeyId = process.env.RAZORPAY_KEY_ID || "";
+let razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET || "";
 
 let razorpay = null;
 function initRazorpayClient() {

@@ -12,7 +12,6 @@ import { useCoupons } from '../contexts/CouponContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import Footer from '../components/Footer';
 import Toast from '../components/Toast';
-import RazorpaySandboxModal from '../components/RazorpaySandboxModal';
 import { auth, realtimeDb } from '../config/firebase';
 import { ref as rtdbRef, push, set, get } from 'firebase/database';
 import {
@@ -42,7 +41,7 @@ const getBackendUrl = () => {
 };
 
 const BACKEND_URL = getBackendUrl();
-const API_URL = BACKEND_URL ? `${BACKEND_URL}/api` : '';
+const API_URL = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
 
 export default function CartPage() {
   const router = useRouter();
@@ -65,8 +64,6 @@ export default function CartPage() {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [paidOrderId, setPaidOrderId] = useState('');
   const [checkoutStep, setCheckoutStep] = useState('cart'); // 'cart' | 'address'
-  const [sandboxModalOpen, setSandboxModalOpen] = useState(false);
-  const [sandboxOrderData, setSandboxOrderData] = useState(null);
   const [confirmedAmount, setConfirmedAmount] = useState(0);
   const [hasSavedAddress, setHasSavedAddress] = useState(false);
 
@@ -436,23 +433,7 @@ export default function CartPage() {
       setPaymentLoading(true);
 
       const customKey = typeof window !== 'undefined' ? localStorage.getItem('agrimart_custom_razorpay_key') : null;
-      const activeKey = customKey || key || 'rzp_test_1DP5mmOlF5G5ag';
-      const isDummyKey = !activeKey || activeKey === 'rzp_test_1DP5mmOlF5G5ag' || activeKey === 'rzp_test_agrimart';
-
-      // If active key is the dummy placeholder, don't trigger the broken official popup that shows "No appropriate payment method found"
-      if (isDummyKey) {
-        setSandboxOrderData({
-          orderId: orderId || 'order_agri_' + Date.now(),
-          amount: amount || Math.round(grandTotal * 100),
-          currency: currency || 'INR',
-          key: activeKey,
-          initialView: 'key_notice',
-        });
-        setSandboxModalOpen(true);
-        setPaymentLoading(false);
-        showToast('Official Razorpay requires your personal Test Key. Use AgriMart Sandbox or enter your key.', 'info');
-        return;
-      }
+      const activeKey = customKey || key || 'rzp_test_U6jrzI82IFq93k';
 
       if (typeof window !== 'undefined' && !window.Razorpay) {
         await new Promise((resolve, reject) => {
@@ -490,8 +471,7 @@ export default function CartPage() {
         modal: {
           ondismiss: function () {
             setPaymentLoading(false);
-            showToast('Official Razorpay modal closed. Switched to AgriMart Sandbox Gateway.', 'info');
-            setSandboxModalOpen(true);
+            showToast('Payment cancelled.', 'info');
           },
         },
       };
@@ -500,7 +480,6 @@ export default function CartPage() {
       rzp.on('payment.failed', function (response) {
         setPaymentLoading(false);
         showToast(`Payment failed: ${response.error?.description || 'Declined'}`, 'error');
-        setSandboxModalOpen(true);
       });
       rzp.open();
     } catch (e) {
@@ -535,15 +514,7 @@ export default function CartPage() {
 
       // 2. ONLINE PAYMENT FLOW
       if (!API_URL) {
-        // Fallback to sandbox modal if backend server URL not configured
-        setSandboxOrderData({
-          orderId: 'order_agri_' + Date.now(),
-          amount: Math.round(grandTotal * 100),
-          currency: 'INR',
-          key: 'rzp_test_agrimart',
-        });
-        setSandboxModalOpen(true);
-        setPaymentLoading(false);
+        await openLiveRazorpayPopup(null, Math.round(grandTotal * 100), 'INR', 'rzp_test_U6jrzI82IFq93k');
         return;
       }
 
@@ -567,28 +538,12 @@ export default function CartPage() {
         throw new Error(orderData.error || 'Failed to create order');
       }
 
-      const { orderId, amount, currency, key, gatewayMode } = orderData;
-
-      if (gatewayMode === 'razorpay_live') {
-        // Real authenticated Razorpay account configured
-        await openLiveRazorpayPopup(orderId, amount, currency, key);
-      } else {
-        // Open AgriMart Razorpay Sandbox Gateway
-        setSandboxOrderData({ orderId, amount, currency, key });
-        setSandboxModalOpen(true);
-        setPaymentLoading(false);
-      }
+      const { orderId, amount, currency, key } = orderData;
+      await openLiveRazorpayPopup(orderId, amount, currency, key);
     } catch (error) {
       console.error('Checkout error:', error);
-      // Seamlessly open sandbox fallback if server encountered issues
-      setSandboxOrderData({
-        orderId: 'order_agri_' + Date.now(),
-        amount: Math.round(grandTotal * 100),
-        currency: 'INR',
-        key: 'rzp_test_agrimart',
-      });
-      setSandboxModalOpen(true);
       setPaymentLoading(false);
+      showToast(error.message || 'Unable to initiate payment. Please try again.', 'error');
     }
   };
 
@@ -1588,33 +1543,6 @@ export default function CartPage() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* AgriMart Certified Razorpay Test Sandbox Modal */}
-      <RazorpaySandboxModal
-        isOpen={sandboxModalOpen}
-        onClose={() => {
-          setSandboxModalOpen(false);
-          setPaymentLoading(false);
-        }}
-        amount={sandboxOrderData?.amount || Math.round(grandTotal * 100)}
-        orderId={sandboxOrderData?.orderId}
-        customerName={shippingAddress.fullName || 'Kisan Farmer'}
-        customerPhone={shippingAddress.phone || '9876543210'}
-        customerEmail={auth.currentUser?.email || 'farmer@agrimart.farm'}
-        onSuccess={handlePaymentSuccess}
-        onFailure={handlePaymentFailure}
-        currentKey={sandboxOrderData?.key}
-        initialView={sandboxOrderData?.initialView || 'gateway'}
-        onOpenLiveRazorpay={(customKey) => {
-          setSandboxModalOpen(false);
-          openLiveRazorpayPopup(
-            sandboxOrderData?.orderId,
-            sandboxOrderData?.amount,
-            sandboxOrderData?.currency,
-            customKey || sandboxOrderData?.key
-          );
-        }}
-      />
 
       <Footer />
       <AnimatePresence>

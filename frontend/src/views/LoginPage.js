@@ -13,6 +13,8 @@ import {
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signOut,
   GoogleAuthProvider,
   signInWithPopup,
   setPersistence,
@@ -45,6 +47,8 @@ export default function LoginPage({ onAdminLogin }) {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [toast, setToast] = useState({ show: false, message: '', type: 'error' });
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState('');
+  const [resendingVerification, setResendingVerification] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const isAdminRequested = Boolean(searchParams?.get('redirect')?.includes('admin'));
@@ -202,6 +206,21 @@ export default function LoginPage({ onAdminLogin }) {
       // Regular customer login
       await setPersistence(auth, browserLocalPersistence);
       const result = await signInWithEmailAndPassword(auth, email, password);
+
+      if (!result.user.emailVerified) {
+        await signOut(auth).catch(() => {});
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('agrimart_user_email');
+          localStorage.removeItem('userEmail');
+        }
+        closeAuthNotice();
+        setPendingVerificationEmail(result.user.email || email.trim());
+        showToast('Please verify your email address before signing in. Check your inbox for the verification link.', 'error');
+        setLoading(false);
+        return;
+      }
+
+      setPendingVerificationEmail('');
       await saveCustomerRecord(result.user);
       if (typeof window !== 'undefined') {
         localStorage.setItem('agrimart_user_email', (result.user.email || '').toLowerCase());
@@ -261,38 +280,19 @@ export default function LoginPage({ onAdminLogin }) {
       await setPersistence(auth, browserLocalPersistence);
       const result = await createUserWithEmailAndPassword(auth, email, password);
       await saveCustomerRecord(result.user, true);
+      await sendEmailVerification(result.user);
+      await signOut(auth).catch(() => {});
       if (typeof window !== 'undefined') {
-        localStorage.setItem('agrimart_user_email', (result.user.email || '').toLowerCase());
-        localStorage.setItem('userEmail', (result.user.email || '').toLowerCase());
+        localStorage.removeItem('agrimart_user_email');
+        localStorage.removeItem('userEmail');
       }
 
-      const displayName = result.user.displayName || (result.user.email ? result.user.email.split('@')[0] : 'Kisan');
-      triggerAuthNotice({
-        type: 'login',
-        stage: 'during',
-        status: 'success',
-        title: 'Account Created Successfully!',
-        message: 'Welcome to India\'s certified farm inputs platform.',
-      });
-
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem(
-          'agrimart_auth_toast',
-          JSON.stringify({
-            type: 'login',
-            stage: 'after',
-            title: '🎉 Welcome to AgriMart, ' + displayName + '!',
-            message: 'Your account was created successfully. Happy farm shopping!',
-            userName: displayName,
-            timestamp: Date.now(),
-          })
-        );
-      }
-
-      setTimeout(() => {
-        closeAuthNotice();
-        router.replace(afterAuthPath());
-      }, 700);
+      closeAuthNotice();
+      setPendingVerificationEmail(result.user.email || email.trim());
+      setIsSignup(false);
+      setPassword('');
+      setConfirmPassword('');
+      showToast('Verification email sent! Please check your inbox and verify your email before signing in.', 'success');
     } catch (error) {
       closeAuthNotice();
       const errorMessage = error.code === 'auth/email-already-in-use'
@@ -516,6 +516,45 @@ export default function LoginPage({ onAdminLogin }) {
                 <div className="mb-4 p-3 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-950 flex items-center gap-2.5 font-semibold animate-fadeIn shadow-xs">
                   <ShieldCheck className="w-4 h-4 text-[#FF9F43] shrink-0" />
                   <span>Admin access requested. Enter your admin credentials to open the console.</span>
+                </div>
+              )}
+
+              {pendingVerificationEmail && (
+                <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-[#0B1B30]">
+                  <p className="font-bold flex items-center gap-1.5 text-amber-900">
+                    <Mail className="w-4 h-4 text-[#E27B12] shrink-0" />
+                    <span>Verify your email address</span>
+                  </p>
+                  <p className="mt-1 text-slate-700 leading-relaxed">
+                    We sent a verification link to <span className="font-bold">{pendingVerificationEmail}</span>. Please check your inbox (and spam folder), click the link, and then sign in.
+                  </p>
+                  {password && (
+                    <button
+                      type="button"
+                      disabled={resendingVerification}
+                      onClick={async () => {
+                        setResendingVerification(true);
+                        try {
+                          const cred = await signInWithEmailAndPassword(auth, pendingVerificationEmail, password);
+                          if (cred.user.emailVerified) {
+                            setPendingVerificationEmail('');
+                            showToast('Your email is already verified! Signing you in...', 'success');
+                          } else {
+                            await sendEmailVerification(cred.user);
+                            await signOut(auth).catch(() => {});
+                            showToast('Verification email resent! Please check your inbox.', 'success');
+                          }
+                        } catch (err) {
+                          showToast(getFirebaseErrorMessage(err) || 'Could not resend verification email.', 'error');
+                        } finally {
+                          setResendingVerification(false);
+                        }
+                      }}
+                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#E27B12] hover:text-[#0B1B30] underline cursor-pointer disabled:opacity-50"
+                    >
+                      {resendingVerification ? 'Resending...' : 'Resend Verification Email'}
+                    </button>
+                  )}
                 </div>
               )}
 

@@ -27,6 +27,7 @@ import {
 
 const FEEDBACK_CATEGORIES = [
   'General Suggestion',
+  'Seed / Fertilizer Request',
   'Seed & Fertilizer Quality',
   'Delivery & Village Dispatch',
   'Pricing & Kisan Subsidy',
@@ -45,6 +46,7 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
 
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
+  const [requestedItem, setRequestedItem] = useState('');
   const [category, setCategory] = useState('General Suggestion');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -57,7 +59,18 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
 
   // Support opening via custom event from any footer link or button
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
+    const handleOpen = (e) => {
+      if (e?.detail?.mode === 'request') {
+        setCategory('Seed / Fertilizer Request');
+      } else {
+        setCategory('General Suggestion');
+      }
+      setRequestedItem('');
+      setMessage('');
+      setError('');
+      setSuccess(false);
+      setIsOpen(true);
+    };
     window.addEventListener('open-agrimart-feedback', handleOpen);
     return () => window.removeEventListener('open-agrimart-feedback', handleOpen);
   }, []);
@@ -65,12 +78,13 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
       setMessage('');
+      setRequestedItem('');
       setCategory('General Suggestion');
       setError('');
       setSuccess(false);
-      document.body.style.overflow = 'hidden';
-    } else {
       document.body.style.overflow = '';
     }
     return () => {
@@ -95,8 +109,13 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
     }
 
     const trimmed = message.trim();
+    const trimmedRequest = requestedItem.trim();
+    if (category === 'Seed / Fertilizer Request' && !trimmedRequest) {
+      setError(isHindi ? 'कृपया अनुरोधित बीज या उर्वरक का नाम दर्ज करें।' : 'Please enter the name of the seed or fertilizer you are requesting.');
+      return;
+    }
     if (!trimmed) {
-      setError('Please enter your feedback or suggestion.');
+      setError(isHindi ? 'कृपया अपनी प्रतिक्रिया या विवरण दर्ज करें।' : 'Please enter your feedback or request details.');
       return;
     }
 
@@ -118,9 +137,10 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
         userName: user?.displayName || user?.email?.split('@')[0] || 'AgriMart Farmer',
         userEmail: (user?.email || '').toLowerCase(),
         category: category,
+        ...(category === 'Seed / Fertilizer Request' ? { requestedItem: trimmedRequest } : {}),
         message: trimmed,
         submittedAt: new Date().toISOString(),
-        source: 'Footer Feedback Button',
+        source: category === 'Seed / Fertilizer Request' ? 'Seed/Fertilizer Request' : 'Footer Feedback Button',
       };
 
       await set(newFeedbackRef, feedbackData);
@@ -341,6 +361,32 @@ export default function FeedbackWidget({ className = '', label = 'Feedback', asL
                         ))}
                       </div>
                     </div>
+
+                    {/* Requested Seed / Fertilizer Name (shown when requesting unavailable item) */}
+                    {category === 'Seed / Fertilizer Request' && (
+                      <div>
+                        <label
+                          htmlFor="requested-item-input"
+                          className="block text-xs font-bold text-slate-800 mb-1.5 uppercase tracking-wide"
+                        >
+                          {isHindi ? 'अनुरोधित बीज / उर्वरक का नाम *' : 'Requested Seed / Fertilizer Name *'}
+                        </label>
+                        <input
+                          id="requested-item-input"
+                          type="text"
+                          value={requestedItem}
+                          onChange={(e) => setRequestedItem(e.target.value)}
+                          placeholder={
+                            isHindi
+                              ? 'उदा. पुसा बासमती 1121 बीज, इफको नैनो यूरिया...'
+                              : 'e.g., Pusa Basmati 1121 Seeds, IFFCO Nano Urea 500ml...'
+                          }
+                          maxLength={120}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#0B1B30] focus:ring-2 focus:ring-[#0B1B30]/10 outline-none transition"
+                          required
+                        />
+                      </div>
+                    )}
 
                     {/* Textarea under 500 characters */}
                     <div>

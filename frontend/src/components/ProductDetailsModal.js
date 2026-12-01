@@ -37,6 +37,11 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
   const [activeTab, setActiveTab] = useState('highlights');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [productReviews, setProductReviews] = useState([]);
+  const [selectedPackSize, setSelectedPackSize] = useState(null);
+
+  useEffect(() => {
+    setSelectedPackSize(null);
+  }, [product?.id]);
 
   useEffect(() => {
     if (!product?.id) {
@@ -444,7 +449,7 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#142B4A] mb-1.5">
                   <span>{isLiquidUnit(product.unit) ? '🧪' : (product.category || '').toLowerCase().includes('seed') ? '🌱' : '⚖️'}</span>
                   <span>{isHindi ? 'पैक आकार माप:' : 'Pack Size Measurement:'}</span>
-                  <span className="text-emerald-700 font-extrabold ml-auto">{product.unit}</span>
+                  <span className="text-emerald-700 font-extrabold ml-auto">{selectedPackSize || product.unit}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(isLiquidUnit(product.unit)
@@ -455,25 +460,28 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
                   ).map((size) => {
                     const cleanUnit = String(product.unit || '').toLowerCase();
                     const cleanSize = size.toLowerCase();
-                    const isSelected =
-                      cleanUnit.includes(cleanSize) ||
-                      cleanUnit.includes(cleanSize.replace(/\s+/g, '')) ||
-                      (cleanSize === '5 kg' && cleanUnit.includes('5kg')) ||
-                      (cleanSize === '1 kg' && cleanUnit.includes('1kg')) ||
-                      (cleanSize === '2 kg' && cleanUnit.includes('2kg')) ||
-                      (cleanSize === '10g pouch' && cleanUnit.includes('10g'));
+                    const isSelected = selectedPackSize
+                      ? selectedPackSize === size
+                      : cleanUnit.includes(cleanSize) ||
+                        cleanUnit.includes(cleanSize.replace(/\s+/g, '')) ||
+                        (cleanSize === '5 kg' && cleanUnit.includes('5kg')) ||
+                        (cleanSize === '1 kg' && cleanUnit.includes('1kg')) ||
+                        (cleanSize === '2 kg' && cleanUnit.includes('2kg')) ||
+                        (cleanSize === '10g pouch' && cleanUnit.includes('10g'));
 
                     return (
-                      <span
+                      <button
+                        type="button"
                         key={size}
-                        className={`text-[10px] px-2 py-0.5 rounded-md font-bold border transition-colors ${
+                        onClick={() => setSelectedPackSize(size)}
+                        className={`text-[10px] px-2.5 py-1 rounded-md font-bold border transition-all cursor-pointer active:scale-95 ${
                           isSelected
                             ? 'bg-[#142B4A] text-white border-[#142B4A] shadow-xs'
-                            : 'bg-white text-slate-600 border-slate-200'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-[#142B4A]/50 hover:text-[#142B4A]'
                         }`}
                       >
                         {size}
-                      </span>
+                      </button>
                     );
                   })}
                 </div>
@@ -616,7 +624,7 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
                         exit={{ opacity: 0, scale: 0.94 }}
                         whileTap={buttonTap}
                         transition={{ duration: 0.14 }}
-                        onClick={() => addToCart(product, 1)}
+                        onClick={() => addToCart(selectedPackSize ? { ...product, unit: selectedPackSize, packSize: selectedPackSize } : product, 1)}
                         className="bg-[#142B4A] hover:bg-[#1B385D] active:bg-[#0B1B30] text-white font-headline text-xs sm:text-sm font-bold px-3.5 sm:px-6 py-2.5 rounded-xl shadow-md transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
                       >
                         <span className="material-symbols-outlined text-[16px] sm:text-[18px]">

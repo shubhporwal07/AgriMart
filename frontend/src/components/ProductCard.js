@@ -235,7 +235,7 @@ export default function ProductCard({
             <span className="text-[#74777E] text-[10px] sm:text-[11px] hidden xs:inline sm:inline">({product.reviewCount})</span>
           )}
         </div>
-        <span className="text-[10px] sm:text-[11px] font-bold text-[#142B4A] bg-amber-50/80 border border-amber-200/60 px-1.5 sm:px-2 py-0.5 rounded-md max-w-[110px] sm:max-w-[135px] flex items-center gap-0.5 sm:gap-1 shrink-0 overflow-hidden">
+        <span className="text-[10px] sm:text-[11px] font-bold text-[#142B4A] bg-amber-50/80 border border-amber-200/60 px-1.5 sm:px-2 py-0.5 rounded-md min-w-0 flex items-center gap-0.5 sm:gap-1 overflow-hidden">
           <span className="shrink-0 text-[10px] sm:text-xs">
             {/\b(ml|l|ltr|litres?|liters?)\b/i.test(product.unit || product.packSize || '')
               ? '🧪'

@@ -124,6 +124,17 @@ export default function Footer() {
                   {isHindi ? 'प्रतिक्रिया दें' : 'Give Feedback'}
                 </button>
               </li>
+              <li className="hover:text-[#142B4A] transition-colors">
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('open-agrimart-feedback', { detail: { mode: 'request' } }));
+                  }}
+                  className="hover:underline text-left text-sm text-[#5A6B82] hover:text-[#142B4A] transition-colors cursor-pointer"
+                >
+                  {isHindi ? 'बीज / उर्वरक का अनुरोध करें' : 'Request Unavailable Seed / Fertilizer'}
+                </button>
+              </li>
             </ul>
           </div>
 

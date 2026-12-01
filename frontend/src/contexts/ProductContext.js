@@ -666,10 +666,56 @@ export function ProductProvider({ children }) {
     }
   };
 
+  const [liveReviewsMap, setLiveReviewsMap] = useState({});
+
+  useEffect(() => {
+    try {
+      const revRef = rtdbRef(realtimeDb, 'productReviews');
+      const unsub = onValue(
+        revRef,
+        (snap) => {
+          if (snap.exists()) {
+            setLiveReviewsMap(snap.val() || {});
+          } else {
+            setLiveReviewsMap({});
+          }
+        },
+        () => {}
+      );
+      return () => unsub();
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const productsWithRealReviews = useMemo(() => {
+    return products.map((p) => {
+      const rawReviews = liveReviewsMap[p.id];
+      const list = rawReviews
+        ? Object.values(rawReviews).filter((r) => r && r.rating)
+        : [];
+      if (list.length > 0) {
+        const avg =
+          list.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) /
+          list.length;
+        return {
+          ...p,
+          rating: Number(avg.toFixed(1)),
+          reviewCount: list.length,
+        };
+      }
+      return {
+        ...p,
+        rating: 0,
+        reviewCount: 0,
+      };
+    });
+  }, [products, liveReviewsMap]);
+
   // Derive filtered & sorted products cleanly whenever products, filters, or sortBy change
   const filteredProducts = useMemo(
-    () => computeFilteredProducts(products, filters, sortBy),
-    [products, filters, sortBy]
+    () => computeFilteredProducts(productsWithRealReviews, filters, sortBy),
+    [productsWithRealReviews, filters, sortBy]
   );
 
   // Reset pagination to page 1 when filters or sort order change
@@ -1100,7 +1146,7 @@ export function ProductProvider({ children }) {
   const paginatedProducts = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
 
   const value = {
-    products,
+    products: productsWithRealReviews,
     filteredProducts,
     paginatedProducts,
     loading,

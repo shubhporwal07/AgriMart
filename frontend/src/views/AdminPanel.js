@@ -752,7 +752,7 @@ export default function AdminPanel({ onLogout }) {
             <tbody className="divide-y divide-slate-100">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-5 py-8 text-center text-sm text-slate-500">
+                  <td colSpan="6" className="px-5 py-8 text-center text-sm text-slate-500">
                     {q ? 'No orders match your search.' : 'No orders found.'}
                   </td>
                 </tr>
@@ -808,6 +808,7 @@ export default function AdminPanel({ onLogout }) {
               <tr>
                 <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Customer</th>
                 <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Type &amp; Rating</th>
+                <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Requested Seed / Fertilizer</th>
                 <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Message / Review</th>
                 <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Date</th>
                 <th className="px-5 py-4 text-left text-xs font-bold uppercase tracking-wide text-slate-700">Actions</th>
@@ -816,7 +817,7 @@ export default function AdminPanel({ onLogout }) {
             <tbody className="divide-y divide-slate-100">
               {filteredFeedback.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-5 py-8 text-center text-sm text-slate-500">
+                  <td colSpan="6" className="px-5 py-8 text-center text-sm text-slate-500">
                     {q ? 'No feedback matches your search.' : 'No feedback or reviews found.'}
                   </td>
                 </tr>
@@ -842,10 +843,23 @@ export default function AdminPanel({ onLogout }) {
                             ✓ Post-Delivery Review
                           </span>
                         </div>
+                      ) : item.category === 'Seed / Fertilizer Request' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                          🌱 Seed / Fertilizer Request
+                        </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                          General Feedback
+                          {item.category || 'General Feedback'}
                         </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4">
+                      {item.requestedItem ? (
+                        <span className="inline-block rounded-lg bg-amber-50 border border-amber-200/80 px-2.5 py-1 text-xs font-bold text-[#0B1B30]">
+                          {item.requestedItem}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-400">—</span>
                       )}
                     </td>
                     <td className="px-5 py-4 text-slate-700">
