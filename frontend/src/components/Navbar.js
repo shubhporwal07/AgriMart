@@ -30,18 +30,8 @@ export default function Navbar() {
   const [searchInput, setSearchInput] = useState(filters.searchQuery || '');
   const [searchFocused, setSearchFocused] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef(null);
   const searchRef = useRef(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 36);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -145,38 +135,39 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 left-0 right-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md shadow-[0_1px_8px_rgba(11,27,48,0.08)] border-b border-[#E2E8F0]">
-        {/* Top Kisan Notice Bar - only displayed on home page */}
-        {isHomePage && (
-          <div className="bg-[#0B1B30] text-white text-[11px] font-semibold overflow-hidden">
-            <div className="max-w-7xl mx-auto px-3 sm:px-6 h-8 flex items-center justify-between min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
-                <span className="material-symbols-outlined text-[15px] sm:text-[16px] text-[#FF9F43] shrink-0">local_shipping</span>
-                <span className="truncate">
-                  <span className="hidden sm:inline">{isHindi ? 'एक्सप्रेस फ़ार्म डिलीवरी एवं प्रमाणित इनपुट्स | ' : 'Express Farm Delivery & Certified Inputs | '}</span>
-                  {isHindi ? '₹999 से अधिक पर फ्लैट ₹200 की छूट | कोड: ' : 'Flat ₹200 OFF on orders > ₹999 | Code: '}
-                  <span className="font-bold tracking-wider text-[#FF9F43] bg-white/10 px-1.5 py-0.5 rounded text-[10px]">
-                    KISAN200
-                  </span>
+      {/* Top Kisan Notice Bar - scrolls naturally above sticky header */}
+      {isHomePage && (
+        <div className="bg-[#0B1B30] text-white text-[11px] font-semibold overflow-hidden">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-8 flex items-center justify-between min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 truncate">
+              <span className="material-symbols-outlined text-[15px] sm:text-[16px] text-[#FF9F43] shrink-0">local_shipping</span>
+              <span className="truncate">
+                <span className="hidden sm:inline">{isHindi ? 'एक्सप्रेस फ़ार्म डिलीवरी एवं प्रमाणित इनपुट्स | ' : 'Express Farm Delivery & Certified Inputs | '}</span>
+                {isHindi ? '₹999 से अधिक पर फ्लैट ₹200 की छूट | कोड: ' : 'Flat ₹200 OFF on orders > ₹999 | Code: '}
+                <span className="font-bold tracking-wider text-[#FF9F43] bg-white/10 px-1.5 py-0.5 rounded text-[10px]">
+                  KISAN200
                 </span>
-              </div>
-              <div className="hidden md:flex items-center gap-4 text-slate-200 shrink-0">
-                <a href="tel:18002474627" className="hover:text-white transition-colors duration-150 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[14px] text-[#FF9F43]">support_agent</span>
-                  {t('nav.helpline', 'Kisan Helpline: 1800-AGRI-MART')}
-                </a>
-                <span className="opacity-30">|</span>
-                <Link href="/about-us" className="hover:text-white transition-colors duration-150">
-                  {t('nav.dealerInquiries', 'Dealer & FPO Inquiries')}
-                </Link>
-                <span className="opacity-30">|</span>
-                <Link href="/dashboard?category=soil-kits" className="hover:text-white transition-colors duration-150">
-                  {t('nav.soilLab', 'Soil Testing Lab')}
-                </Link>
-              </div>
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-4 text-slate-200 shrink-0">
+              <a href="tel:18002474627" className="hover:text-white transition-colors duration-150 flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] text-[#FF9F43]">support_agent</span>
+                {t('nav.helpline', 'Kisan Helpline: 1800-AGRI-MART')}
+              </a>
+              <span className="opacity-30">|</span>
+              <Link href="/about-us" className="hover:text-white transition-colors duration-150">
+                {t('nav.dealerInquiries', 'Dealer & FPO Inquiries')}
+              </Link>
+              <span className="opacity-30">|</span>
+              <Link href="/dashboard?category=soil-kits" className="hover:text-white transition-colors duration-150">
+                {t('nav.soilLab', 'Soil Testing Lab')}
+              </Link>
             </div>
           </div>
-        )}
+        </div>
+      )}
+
+      <header className="sticky top-0 left-0 right-0 z-50 bg-[#FFFFFF]/95 backdrop-blur-md shadow-[0_1px_8px_rgba(11,27,48,0.08)] border-b border-[#E2E8F0]">
 
         {/* Main Brand & Actions Header */}
         <div className="h-16 sm:h-20 max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 min-w-0 relative z-20">
@@ -600,57 +591,6 @@ export default function Navbar() {
           </form>
         </div>
 
-        {/* Aisle Category Navigation Bar - hides smoothly on scroll */}
-        <div
-          className={`bg-[#EDF2F7] w-full relative z-10 transition-all duration-200 ease-out overflow-hidden ${
-            isScrolled
-              ? 'max-h-0 opacity-0 pointer-events-none border-y-0'
-              : 'max-h-14 opacity-100 border-t border-b border-[#CBD5E1]/40'
-          }`}
-        >
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-10 sm:h-11 flex items-center justify-between min-w-0 w-full overflow-hidden">
-            <nav className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-1 min-w-0 w-full">
-              <Link
-                href="/dashboard?category=all"
-                prefetch={true}
-                className="flex items-center gap-1 text-xs font-extrabold text-[#0B1B30] shrink-0 hover:text-[#E27B12] transition-colors duration-150"
-              >
-                <span className="material-symbols-outlined text-[17px]">grid_view</span>
-                <span>{t('nav.allCategories', 'All Agri Products')}</span>
-              </Link>
-              <span className="text-slate-300">|</span>
-
-              {categories.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/dashboard?category=${cat.slug}`}
-                  prefetch={true}
-                  className="text-xs font-semibold text-[#5A6B82] hover:text-[#0B1B30] whitespace-nowrap transition-colors duration-150 shrink-0"
-                >
-                  {translateCategory(cat.label)}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="hidden xl:flex items-center gap-2 shrink-0 pl-4">
-              <Link
-                href="/dashboard?category=sowing-season-deals"
-                prefetch={true}
-                className="flex items-center gap-1 text-xs bg-[#FFE8D6] text-[#A74E00] px-3 py-1 rounded-full font-bold hover:bg-[#FFDCC2] transition-colors duration-150 active:scale-[0.97]"
-              >
-                <Sprout className="w-3.5 h-3.5 text-[#A74E00] shrink-0" /> Sowing Season Offers
-              </Link>
-              <Link
-                href="/dashboard?category=soil-nutrition-corner"
-                prefetch={true}
-                className="flex items-center gap-1 text-xs bg-[#E2E8F0] text-[#0B1B30] px-3 py-1 rounded-full font-bold hover:bg-slate-300 transition-colors duration-150 active:scale-[0.97]"
-              >
-                <FlaskConical className="w-3.5 h-3.5 text-[#0B1B30] shrink-0" /> Soil Nutrition Corner
-              </Link>
-            </div>
-          </div>
-        </div>
-
         {/* Mobile Drawer with Backdrop */}
         <AnimatePresence>
           {mobileMenuOpen && (
@@ -848,6 +788,51 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </header>
+
+      {/* Aisle Category Navigation Bar - naturally scrolls off viewport with zero flicker */}
+      <div className="bg-[#EDF2F7] border-b border-[#CBD5E1]/40 w-full relative z-30">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-10 sm:h-11 flex items-center justify-between min-w-0 w-full overflow-hidden">
+          <nav className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-1 min-w-0 w-full">
+            <Link
+              href="/dashboard?category=all"
+              prefetch={true}
+              className="flex items-center gap-1 text-xs font-extrabold text-[#0B1B30] shrink-0 hover:text-[#E27B12] transition-colors duration-150"
+            >
+              <span className="material-symbols-outlined text-[17px]">grid_view</span>
+              <span>{t('nav.allCategories', 'All Agri Products')}</span>
+            </Link>
+            <span className="text-slate-300">|</span>
+
+            {categories.map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/dashboard?category=${cat.slug}`}
+                prefetch={true}
+                className="text-xs font-semibold text-[#5A6B82] hover:text-[#0B1B30] whitespace-nowrap transition-colors duration-150 shrink-0"
+              >
+                {translateCategory(cat.label)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="hidden xl:flex items-center gap-2 shrink-0 pl-4">
+            <Link
+              href="/dashboard?category=sowing-season-deals"
+              prefetch={true}
+              className="flex items-center gap-1 text-xs bg-[#FFE8D6] text-[#A74E00] px-3 py-1 rounded-full font-bold hover:bg-[#FFDCC2] transition-colors duration-150 active:scale-[0.97]"
+            >
+              <Sprout className="w-3.5 h-3.5 text-[#A74E00] shrink-0" /> Sowing Season Offers
+            </Link>
+            <Link
+              href="/dashboard?category=soil-nutrition-corner"
+              prefetch={true}
+              className="flex items-center gap-1 text-xs bg-[#E2E8F0] text-[#0B1B30] px-3 py-1 rounded-full font-bold hover:bg-slate-300 transition-colors duration-150 active:scale-[0.97]"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-[#0B1B30] shrink-0" /> Soil Nutrition Corner
+            </Link>
+          </div>
+        </div>
+      </div>
 
       {/* Location Selector Modal */}
       <LocationSelectorModal />
