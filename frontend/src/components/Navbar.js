@@ -30,8 +30,18 @@ export default function Navbar() {
   const [searchInput, setSearchInput] = useState(filters.searchQuery || '');
   const [searchFocused, setSearchFocused] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const dropdownRef = useRef(null);
   const searchRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -590,8 +600,14 @@ export default function Navbar() {
           </form>
         </div>
 
-        {/* Aisle Category Navigation Bar */}
-        <div className="bg-[#EDF2F7] border-t border-b border-[#CBD5E1]/40 w-full relative z-10">
+        {/* Aisle Category Navigation Bar - hides smoothly on scroll */}
+        <div
+          className={`bg-[#EDF2F7] w-full relative z-10 transition-all duration-200 ease-out overflow-hidden ${
+            isScrolled
+              ? 'max-h-0 opacity-0 pointer-events-none border-y-0'
+              : 'max-h-14 opacity-100 border-t border-b border-[#CBD5E1]/40'
+          }`}
+        >
           <div className="max-w-7xl mx-auto px-3 sm:px-6 h-10 sm:h-11 flex items-center justify-between min-w-0 w-full overflow-hidden">
             <nav className="flex items-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar py-1 min-w-0 w-full">
               <Link
