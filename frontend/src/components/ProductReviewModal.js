@@ -8,7 +8,7 @@ import {
   Package,
   ShieldCheck,
   AlertCircle,
-  Sparkles,
+  Award,
   MapPin,
   Calendar,
 } from 'lucide-react';
@@ -316,7 +316,7 @@ export default function ProductReviewModal({
             {/* Quick Praise Tags */}
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
-                <Sparkles size={14} className="text-[#FF9F43]" />
+                <Award size={14} className="text-[#FF9F43]" />
                 <span>{isHindi ? '2. त्वरित अनुभव टैग (जोड़ने के लिए टैप करें)' : '2. Quick Experience Tags (Tap to add)'}</span>
               </label>
               <div className="flex flex-wrap gap-1.5">

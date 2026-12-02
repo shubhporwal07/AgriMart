@@ -3,7 +3,7 @@ import { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, Mail, Lock, ArrowRight, ShieldCheck, Zap, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, ArrowRight, ShieldCheck, Zap, Sprout, CheckCircle2 } from 'lucide-react';
 import {
   fieldMessageVariants,
   accordionVariants,
@@ -181,7 +181,7 @@ export default function LoginPage({ onAdminLogin }) {
               JSON.stringify({
                 type: 'login',
                 stage: 'after',
-                title: '⚡ AgriMart Admin Session Active',
+                title: 'AgriMart Admin Session Active',
                 message: 'Welcome to the AgriMart Management & Inventory Console.',
                 timestamp: Date.now(),
               })
@@ -242,7 +242,7 @@ export default function LoginPage({ onAdminLogin }) {
           JSON.stringify({
             type: 'login',
             stage: 'after',
-            title: '🌾 Welcome Back, ' + displayName + '!',
+            title: 'Welcome Back, ' + displayName + '!',
             message: 'You are now securely signed in to AgriMart.',
             userName: displayName,
             timestamp: Date.now(),
@@ -343,7 +343,7 @@ export default function LoginPage({ onAdminLogin }) {
           JSON.stringify({
             type: 'login',
             stage: 'after',
-            title: '🌾 Welcome Back, ' + displayName + '!',
+            title: 'Welcome Back, ' + displayName + '!',
             message: 'Securely signed in to AgriMart with Google.',
             userName: displayName,
             timestamp: Date.now(),
@@ -430,7 +430,7 @@ export default function LoginPage({ onAdminLogin }) {
               </div>
               <div className="flex items-center gap-3 text-sm text-slate-200">
                 <div className="w-8 h-8 rounded-full bg-[#FF9F43]/20 text-[#FF9F43] flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-5 h-5" />
+                  <Sprout className="w-5 h-5" />
                 </div>
                 <span><strong>{isHindi ? 'सीधा खेत तक प्रेषण:' : 'Direct Farm Gate Dispatch:'}</strong> {isHindi ? 'प्रमाणित अनुसंधान केंद्रों से सीधे प्राप्त।' : 'Sourced directly from certified research centers.'}</span>
               </div>
@@ -507,7 +507,7 @@ export default function LoginPage({ onAdminLogin }) {
 
               {searchParams?.get('redirect')?.includes('/cart') && (
                 <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-950 flex items-center gap-2.5 font-semibold animate-fadeIn shadow-xs">
-                  <Sparkles className="w-4 h-4 text-[#FF9F43] shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#FF9F43] shrink-0" />
                   <span>{isHindi ? 'अपनी डिलीवरी जारी रखने के लिए साइन इन करें। आपका कार्ट सुरक्षित है!' : 'Sign in to proceed with your farm delivery. Your cart is saved!'}</span>
                 </div>
               )}

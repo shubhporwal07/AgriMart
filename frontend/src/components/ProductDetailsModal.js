@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FlaskConical, Sprout, Scale } from 'lucide-react';
 import { useProducts } from '../contexts/ProductContext';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -447,7 +448,15 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
               {/* Weight / Measurement indicator & packaging standards */}
               <div className="mt-2.5 p-2.5 bg-slate-50 border border-slate-200/80 rounded-xl">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#142B4A] mb-1.5">
-                  <span>{isLiquidUnit(product.unit) ? '🧪' : (product.category || '').toLowerCase().includes('seed') ? '🌱' : '⚖️'}</span>
+                  <span className="flex items-center shrink-0">
+                    {isLiquidUnit(product.unit) ? (
+                      <FlaskConical className="w-3.5 h-3.5 text-emerald-700" />
+                    ) : (product.category || '').toLowerCase().includes('seed') ? (
+                      <Sprout className="w-3.5 h-3.5 text-emerald-700" />
+                    ) : (
+                      <Scale className="w-3.5 h-3.5 text-amber-700" />
+                    )}
+                  </span>
                   <span>{isHindi ? 'पैक आकार माप:' : 'Pack Size Measurement:'}</span>
                   <span className="text-emerald-700 font-extrabold ml-auto">{selectedPackSize || product.unit}</span>
                 </div>

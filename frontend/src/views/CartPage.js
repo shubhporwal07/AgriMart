@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Trash2, ArrowLeft, CheckCircle2, MapPin, Zap, ShieldCheck, ShoppingBag, Clock, Sparkles, Banknote, CreditCard, AlertTriangle, Truck, Tag, Percent, Check, AlertCircle, IndianRupee, BookmarkCheck, UserCheck } from 'lucide-react';
+import { Trash2, ArrowLeft, CheckCircle2, MapPin, Zap, ShieldCheck, ShoppingBag, Clock, Banknote, CreditCard, AlertTriangle, Truck, Tag, Percent, Check, AlertCircle, IndianRupee, BookmarkCheck, UserCheck } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../contexts/AuthContext';
 import { useProducts } from '../contexts/ProductContext';
@@ -742,10 +742,6 @@ export default function CartPage() {
             <ArrowLeft className="w-4 h-4" />
             Continue Shopping
           </button>
-          <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200">
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            AgriMart Direct Farm Dispatch Active
-          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -804,7 +800,7 @@ export default function CartPage() {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-[#FF9F43]/15 text-[#E27B12] flex items-center justify-center font-black text-sm">
-                          ⚡
+                          <Zap className="w-4 h-4 text-[#E27B12]" />
                         </div>
                         <div>
                           <span className="text-[11px] font-bold uppercase tracking-wider text-[#E27B12]">
@@ -833,7 +829,7 @@ export default function CartPage() {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-xl bg-slate-200 text-slate-400 flex items-center justify-center font-black text-sm">
-                          ⚡
+                          <Zap className="w-4 h-4 text-slate-400" />
                         </div>
                         <div>
                           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -866,7 +862,7 @@ export default function CartPage() {
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-slate-100 text-[#142B4A] flex items-center justify-center font-black text-sm">
-                        🚚
+                        <Truck className="w-4 h-4 text-[#142B4A]" />
                       </div>
                       <div>
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -887,10 +883,10 @@ export default function CartPage() {
                     <p>
                       {distanceKm > 15.0
                         ? (isHindi ? `₹${standardDistanceSurcharge} दूरी अधिभार लागू (>15 किमी एलपीयू हब से • ${distanceKm} किमी)।` : `₹${standardDistanceSurcharge} distance surcharge applied (>15 km from LPU hub • ${distanceKm} km).`)
-                        : (itemTotal >= 1000 ? (isHindi ? '🎉 मुफ़्त डिलीवरी अनलॉक (ऑर्डर ≥ ₹1,000)' : '🎉 FREE delivery unlocked (Order ≥ ₹1,000)') : (isHindi ? '₹1,000 से कम के ऑर्डर पर ₹20 शुल्क (₹1,000+ पर मुफ़्त)' : '₹20 fee on orders under ₹1,000 (Free on ₹1,000+)'))}
+                        : (itemTotal >= 1000 ? (isHindi ? 'मुफ़्त डिलीवरी अनलॉक (ऑर्डर ≥ ₹1,000)' : 'FREE delivery unlocked (Order ≥ ₹1,000)') : (isHindi ? '₹1,000 से कम के ऑर्डर पर ₹20 शुल्क (₹1,000+ पर मुफ़्त)' : '₹20 fee on orders under ₹1,000 (Free on ₹1,000+)'))}
                     </p>
                     <div className="p-1.5 bg-amber-50 rounded-lg text-[11px] text-amber-900 font-semibold flex items-center gap-1">
-                      <span>🚚</span>
+                      <Truck className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                       <span>{isHindi ? 'प्रतिदिन शाम 8:00 बजे प्रेषण। रात 8 बजे के बाद का ऑर्डर कल शाम 8 बजे के बाद डिलीवर होगा।' : 'Dispatches daily at 8:00 PM. Order after 8 PM delivered tomorrow after 8 PM.'}</span>
                     </div>
                   </div>
@@ -1242,10 +1238,10 @@ export default function CartPage() {
 
               {(savings + couponDiscountAmount) > 0 && (
                 <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2.5 text-xs text-emerald-800 font-bold">
-                  <Sparkles className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                  <Tag className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                   {isHindi
-                    ? `बधाई हो! आपने इस प्रमाणित कृषि इनपुट ऑर्डर पर ${formatPrice(savings + couponDiscountAmount)} की बचत की।`
-                    : `Yay! You saved ${formatPrice(savings + couponDiscountAmount)} on this certified farm input order.`}
+                    ? `आपने इस ऑर्डर पर ${formatPrice(savings + couponDiscountAmount)} की बचत की।`
+                    : `You saved ${formatPrice(savings + couponDiscountAmount)} on this order.`}
                 </div>
               )}
 

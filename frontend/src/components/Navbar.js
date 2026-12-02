@@ -8,7 +8,7 @@ import { useProducts } from '../contexts/ProductContext';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LocationSelectorModal from './LocationSelectorModal';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Sprout, FlaskConical } from 'lucide-react';
 import { dropdownVariants, backdropVariants, EASE, buttonTap, iconTap } from '../utils/motion';
 
 export default function Navbar() {
@@ -40,7 +40,7 @@ export default function Navbar() {
     commonRoutes.forEach((route) => {
       try {
         router.prefetch(route);
-      } catch {}
+      } catch { }
     });
   }, [router]);
 
@@ -61,15 +61,15 @@ export default function Navbar() {
   const searchSuggestions =
     searchFocused && searchInput.trim().length > 0
       ? products
-          .filter((p) => {
-            const q = searchInput.toLowerCase().trim();
-            return (
-              p.name?.toLowerCase().includes(q) ||
-              p.category?.toLowerCase().includes(q) ||
-              p.brand?.toLowerCase().includes(q)
-            );
-          })
-          .slice(0, 5)
+        .filter((p) => {
+          const q = searchInput.toLowerCase().trim();
+          return (
+            p.name?.toLowerCase().includes(q) ||
+            p.category?.toLowerCase().includes(q) ||
+            p.brand?.toLowerCase().includes(q)
+          );
+        })
+        .slice(0, 5)
       : [];
 
   const handleSearchSubmit = (e) => {
@@ -186,16 +186,14 @@ export default function Navbar() {
               type="button"
               whileTap={buttonTap}
               onClick={() => setLocationModalOpen(true)}
-              className={`hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-xl transition-all duration-150 border text-left ${
-                isServiceable
-                  ? 'bg-[#EDF2F7] hover:bg-[#ECEEF1] border-[#CBD5E1]/50'
-                  : 'bg-rose-50 hover:bg-rose-100 border-rose-200'
-              }`}
+              className={`hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-xl transition-all duration-150 border text-left ${isServiceable
+                ? 'bg-[#EDF2F7] hover:bg-[#ECEEF1] border-[#CBD5E1]/50'
+                : 'bg-rose-50 hover:bg-rose-100 border-rose-200'
+                }`}
             >
               <span
-                className={`material-symbols-outlined text-[20px] ${
-                  isServiceable ? 'text-[#0B1B30]' : 'text-rose-600'
-                }`}
+                className={`material-symbols-outlined text-[20px] ${isServiceable ? 'text-[#0B1B30]' : 'text-rose-600'
+                  }`}
               >
                 pin_drop
               </span>
@@ -203,11 +201,10 @@ export default function Navbar() {
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-semibold text-[#5A6B82]">{t('nav.farmDispatchTo', 'Farm Dispatch to')}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      isServiceable
-                        ? 'bg-[#0B1B30] text-[#FF9F43]'
-                        : 'bg-rose-600 text-white'
-                    }`}
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${isServiceable
+                      ? 'bg-[#0B1B30] text-[#FF9F43]'
+                      : 'bg-rose-600 text-white'
+                      }`}
                   >
                     {isServiceable ? t('nav.ruralExpress', '⚡ Rural Express') : t('nav.outsideReach', 'Outside Reach')}
                   </span>
@@ -322,9 +319,8 @@ export default function Navbar() {
               aria-label="My Wishlist"
             >
               <span
-                className={`material-symbols-outlined text-[22px] sm:text-[24px] transition-colors duration-150 ${
-                  safeWishlistCount > 0 ? 'text-rose-500' : ''
-                }`}
+                className={`material-symbols-outlined text-[22px] sm:text-[24px] transition-colors duration-150 ${safeWishlistCount > 0 ? 'text-rose-500' : ''
+                  }`}
                 style={safeWishlistCount > 0 ? { fontVariationSettings: "'FILL' 1" } : {}}
               >
                 favorite
@@ -626,14 +622,14 @@ export default function Navbar() {
                 prefetch={true}
                 className="flex items-center gap-1 text-xs bg-[#FFE8D6] text-[#A74E00] px-3 py-1 rounded-full font-bold hover:bg-[#FFDCC2] transition-colors duration-150 active:scale-[0.97]"
               >
-                <span>🌾</span> Sowing Season Offers
+                <Sprout className="w-3.5 h-3.5 text-[#A74E00] shrink-0" /> Sowing Season Offers
               </Link>
               <Link
                 href="/dashboard?category=soil-nutrition-corner"
                 prefetch={true}
                 className="flex items-center gap-1 text-xs bg-[#E2E8F0] text-[#0B1B30] px-3 py-1 rounded-full font-bold hover:bg-slate-300 transition-colors duration-150 active:scale-[0.97]"
               >
-                <span>🧪</span> Soil Nutrition Corner
+                <FlaskConical className="w-3.5 h-3.5 text-[#0B1B30] shrink-0" /> Soil Nutrition Corner
               </Link>
             </div>
           </div>
@@ -702,18 +698,16 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => setLanguage('en')}
-                      className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
-                        !isHindi ? 'bg-[#0B1B30] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                      className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${!isHindi ? 'bg-[#0B1B30] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
                       EN
                     </button>
                     <button
                       type="button"
                       onClick={() => setLanguage('hi')}
-                      className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${
-                        isHindi ? 'bg-[#0B1B30] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                      className={`px-2.5 py-1 rounded text-xs font-bold transition-all ${isHindi ? 'bg-[#0B1B30] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                        }`}
                     >
                       हिंदी
                     </button>
@@ -736,9 +730,8 @@ export default function Navbar() {
                     <span className="material-symbols-outlined text-[14px]">expand_more</span>
                   </button>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                      isServiceable ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                    }`}
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${isServiceable ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      }`}
                   >
                     {isServiceable ? (deliveryTime || (isHindi ? '⚡ एक्सप्रेस डिलीवरी' : '⚡ Express Delivery')) : (isHindi ? '10 किमी से बाहर' : 'Outside 10km')}
                   </span>

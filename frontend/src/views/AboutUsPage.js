@@ -13,7 +13,6 @@ import {
   Users,
   Building2,
   Calendar,
-  Sparkles,
   ArrowRight,
   Target,
   Eye,
@@ -568,7 +567,7 @@ export default function AboutUsPage() {
         <section className="bg-gradient-to-r from-[#0B1B30] via-[#142B4A] to-[#0B1B30] text-white py-14 sm:py-20 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
           <div className="max-w-3xl mx-auto relative z-10 space-y-6">
             <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-widest">
-              <Sparkles className="w-4 h-4 text-[#FF9F43]" />
+              <Sprout className="w-4 h-4 text-[#FF9F43]" />
               {t('about.bottomCtaTag', 'Start Your Next Sowing Season With Confidence')}
             </span>
 

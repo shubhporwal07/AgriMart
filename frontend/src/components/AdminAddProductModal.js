@@ -395,7 +395,7 @@ export default function AdminAddProductModal({
                       </option>
                     ))}
                     <option value="__create_new__" className="font-bold text-[#E27B12]">
-                      ✨ + Create New Category...
+                      + Create New Category...
                     </option>
                   </select>
 

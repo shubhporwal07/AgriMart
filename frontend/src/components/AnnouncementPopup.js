@@ -2,7 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, X, Check, Megaphone, Calendar } from 'lucide-react';
+import { Bell, X, Check, Megaphone, Calendar, Sprout } from 'lucide-react';
 import { ref as rtdbRef, onValue, set, get } from 'firebase/database';
 import { realtimeDb } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -240,7 +240,7 @@ export default function AnnouncementPopup({ userId: propUserId, onDismiss }) {
                 </div>
                 <div className="min-w-0">
                   <div className="inline-flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded-full text-[10px] font-bold text-[#FF9F43] uppercase tracking-wider mb-0.5">
-                    <span>🌾</span> {isHindi ? 'एग्रीमार्ट किसान केंद्र सूचना' : 'AgriMart Kisan Hub Notice'}
+                    <Sprout className="w-3 h-3 text-[#FF9F43] shrink-0" /> {isHindi ? 'एग्रीमार्ट किसान केंद्र सूचना' : 'AgriMart Kisan Hub Notice'}
                   </div>
                   <h2 id="announcement-title" className="font-headline font-extrabold text-base text-white leading-tight truncate">
                     {isHindi ? 'आधिकारिक घोषणा' : 'Official Announcement'}

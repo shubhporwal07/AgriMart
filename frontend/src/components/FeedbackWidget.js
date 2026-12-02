@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   LogIn,
   AlertCircle,
-  Sparkles,
   ShieldCheck,
   User,
 } from 'lucide-react';

@@ -16,6 +16,8 @@ import {
   Plus,
   Search,
   ShoppingBag,
+  Sprout,
+  Star,
   Tag,
   Trash2,
   Users,
@@ -538,18 +540,22 @@ export default function AdminPanel({ onLogout }) {
       );
     }
 
-    return (
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard icon={Mail} label="Total Subscribers" value={subscribers.length} hint="Newsletter audience" tone="blue" />
-        <StatCard
-          icon={Bell}
-          label="Latest Subscription"
-          value={subscribers[0]?.subscribedAt ? new Date(subscribers[0].subscribedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'None'}
-          hint="Most recent signup"
-          tone="emerald"
-        />
-      </div>
-    );
+    if (activeTab === 'subscribers') {
+      return (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard icon={Mail} label="Total Subscribers" value={subscribers.length} hint="Newsletter audience" tone="blue" />
+          <StatCard
+            icon={Bell}
+            label="Latest Subscription"
+            value={subscribers[0]?.subscribedAt ? new Date(subscribers[0].subscribedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'None'}
+            hint="Most recent signup"
+            tone="emerald"
+          />
+        </div>
+      );
+    }
+
+    return null;
   };
 
   const handleCreateCategory = async (e) => {
@@ -832,11 +838,11 @@ export default function AdminPanel({ onLogout }) {
                       {item.type === 'product_review' || item.rating ? (
                         <div className="space-y-1">
                           <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900 border border-amber-200">
-                            ⭐ {item.rating || 5}.0 Stars
+                            <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {item.rating || 5}.0 Stars
                           </span>
                           {item.productName && (
-                            <p className="text-[11px] font-semibold text-slate-700 truncate max-w-[180px]" title={item.productName}>
-                              📦 {item.productName}
+                            <p className="text-[11px] font-semibold text-slate-700 truncate max-w-[180px] flex items-center gap-1" title={item.productName}>
+                              <Package className="w-3 h-3 text-slate-500 shrink-0" /> {item.productName}
                             </p>
                           )}
                           <span className="block text-[10px] font-bold text-emerald-700">
@@ -845,7 +851,7 @@ export default function AdminPanel({ onLogout }) {
                         </div>
                       ) : item.category === 'Seed / Fertilizer Request' ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                          🌱 Seed / Fertilizer Request
+                          <Sprout className="w-3 h-3 text-emerald-600" /> Seed / Fertilizer Request
                         </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">

@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Award } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import UnserviceableNotice from '../components/UnserviceableNotice';
 import Footer from '../components/Footer';
@@ -491,7 +492,7 @@ export default function LandingPage() {
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6 pb-6 border-b border-white/15">
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 bg-[#FF9F43] text-[#142B4A] px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2 shadow-sm">
-                  <span>⭐</span> {t('landing.soilCornerTag', 'Government Tested Soil Nutrition Lab')}
+                  <Award className="w-3.5 h-3.5 text-[#142B4A] shrink-0" /> {t('landing.soilCornerTag', 'Government Tested Soil Nutrition Lab')}
                 </div>
                 <h2 className="font-headline text-xl sm:text-3xl text-white font-extrabold tracking-tight">
                   {t('landing.soilCornerTitle', 'Certified Organic & Government Tested Soil Nutrition')}

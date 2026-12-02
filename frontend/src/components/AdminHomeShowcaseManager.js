@@ -2,7 +2,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles,
+  Award,
+  Star,
   LayoutGrid,
   Plus,
   Trash2,
@@ -119,7 +120,7 @@ export default function AdminHomeShowcaseManager({ showToast }) {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FF9F43]/20 px-3 py-1 text-xs font-bold text-[#FF9F43] border border-[#FF9F43]/30">
-              <Sparkles size={14} />
+              <Award size={14} />
               <span>Storefront Merchandising</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -153,7 +154,7 @@ export default function AdminHomeShowcaseManager({ showToast }) {
               : 'border-transparent text-stone-500 hover:text-stone-800'
           }`}
         >
-          <Sparkles size={16} className={activeSection === 'heroDeals' ? 'text-[#FF9F43]' : ''} />
+          <Star size={16} className={activeSection === 'heroDeals' ? 'text-[#FF9F43]' : ''} />
           <span>Hero Promotional Deals</span>
           <span className={`ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono font-bold ${
             (homeShowcase?.heroDeals?.length || 0) >= heroLimit

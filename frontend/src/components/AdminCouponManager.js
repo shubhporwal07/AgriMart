@@ -10,7 +10,6 @@ import {
   AlertCircle,
   X,
   Clock,
-  Sparkles,
   Search,
   Filter,
   CheckCircle2,

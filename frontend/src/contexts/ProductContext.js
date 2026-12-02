@@ -1102,6 +1102,9 @@ export function ProductProvider({ children }) {
       }
       return [...prev, { ...product, quantity }];
     });
+
+    // Automatically remove item from wishlist once it is added to the cart
+    setWishlistItems((prev) => prev.filter((p) => p.id !== product.id));
   };
 
   const removeFromCart = (productId) => {

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FlaskConical, Sprout, Scale } from 'lucide-react';
 import { useProducts } from '../contexts/ProductContext';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -236,12 +237,14 @@ export default function ProductCard({
           )}
         </div>
         <span className="text-[10px] sm:text-[11px] font-bold text-[#142B4A] bg-amber-50/80 border border-amber-200/60 px-1.5 sm:px-2 py-0.5 rounded-md min-w-0 flex items-center gap-0.5 sm:gap-1 overflow-hidden">
-          <span className="shrink-0 text-[10px] sm:text-xs">
-            {/\b(ml|l|ltr|litres?|liters?)\b/i.test(product.unit || product.packSize || '')
-              ? '🧪'
-              : (product.category || '').toLowerCase().includes('seed')
-              ? '🌱'
-              : '⚖️'}
+          <span className="shrink-0 flex items-center text-[#142B4A]">
+            {/\b(ml|l|ltr|litres?|liters?)\b/i.test(product.unit || product.packSize || '') ? (
+              <FlaskConical className="w-3 h-3 text-emerald-700" />
+            ) : (product.category || '').toLowerCase().includes('seed') ? (
+              <Sprout className="w-3 h-3 text-emerald-700" />
+            ) : (
+              <Scale className="w-3 h-3 text-amber-700" />
+            )}
           </span>
           <span className="truncate">{product.packSize || product.unit || product.weight || '1 unit'}</span>
         </span>

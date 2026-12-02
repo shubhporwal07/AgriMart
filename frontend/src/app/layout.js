@@ -19,7 +19,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="overflow-x-hidden">
+    <html lang="en" className="overflow-x-clip">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#FAF5EB] text-[#263449] antialiased overflow-x-hidden w-full max-w-full">
+      <body className="min-h-screen bg-[#FAF5EB] text-[#263449] antialiased overflow-x-clip w-full max-w-full">
         <ClientProviders>
           {children}
         </ClientProviders>

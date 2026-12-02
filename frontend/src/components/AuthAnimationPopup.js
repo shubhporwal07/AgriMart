@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X, LogOut, ShieldCheck, Sparkles, UserCheck } from 'lucide-react';
+import { Check, X, LogOut, ShieldCheck, Sprout, UserCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { buttonTap, iconTap } from '../utils/motion';
@@ -48,12 +48,12 @@ export default function AuthAnimationPopup() {
     };
   }, []);
 
-  // Auto-dismiss top toast notification after 4 seconds
+  // Auto-dismiss toast notification after 3 seconds
   useEffect(() => {
     if (toastNotice) {
       const timer = setTimeout(() => {
         setToastNotice(null);
-      }, 4200);
+      }, 3000);
       return () => clearTimeout(timer);
     }
   }, [toastNotice]);
@@ -206,61 +206,48 @@ export default function AuthAnimationPopup() {
         )}
       </AnimatePresence>
 
-      {/* 2. AFTER LOGIN / AFTER LOGOUT TOP POP-UP TOAST */}
+      {/* 2. AFTER LOGIN / AFTER LOGOUT COMPACT TOAST */}
       <AnimatePresence>
         {toastNotice && (
           <motion.div
             key="auth-after-toast"
-            initial={{ opacity: 0, y: -35, scale: 0.92 }}
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -25, scale: 0.95 }}
+            exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: 'spring', damping: 24, stiffness: 380 }}
-            className="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-[99999] w-[calc(100%-2rem)] max-w-md pointer-events-auto"
+            className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-[99999] w-[calc(100%-2rem)] max-w-xs pointer-events-auto"
             role="status"
             aria-live="polite"
           >
             <div
-              className={`rounded-2xl p-4 shadow-[0_16px_36px_rgba(11,27,48,0.14)] border bg-white flex items-center justify-between gap-3 text-[#0B1B30] ${
+              className={`rounded-xl px-3.5 py-2.5 shadow-[0_12px_28px_rgba(11,27,48,0.14)] border bg-white flex items-center gap-2.5 text-[#0B1B30] ${
                 toastNotice.type === 'logout'
                   ? 'border-rose-200'
-                  : 'border-amber-200/90'
+                  : 'border-slate-200'
               }`}
             >
               {/* Left Badge Icon */}
-              <div
-                className="w-10 h-10 rounded-xl bg-[#0B1B30] flex items-center justify-center shrink-0 font-bold shadow-sm"
-              >
+              <div className="w-8 h-8 rounded-lg bg-[#0B1B30] flex items-center justify-center shrink-0">
                 {toastNotice.type === 'logout' ? (
-                  <LogOut className="w-5 h-5 text-rose-400" />
+                  <LogOut className="w-4 h-4 text-rose-400" />
                 ) : (
-                  <Sparkles className="w-5 h-5 text-[#FF9F43]" />
+                  <Sprout className="w-4 h-4 text-[#FF9F43]" />
                 )}
               </div>
 
               {/* Notice Content */}
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 mb-0.5">
-                  <span
-                    className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                      toastNotice.type === 'logout'
-                        ? 'bg-rose-50 text-rose-700 border-rose-200'
-                        : 'bg-[#FAF5EB] text-[#E27B12] border-amber-200'
-                    }`}
-                  >
-                    {toastNotice.type === 'logout' ? (isHindi ? '👋 सत्र समाप्त' : '👋 Session Ended') : (isHindi ? '🌾 प्रमाणित' : '🌾 Authenticated')}
-                  </span>
-                </div>
-                <h4 className="font-headline font-extrabold text-sm text-[#0B1B30] leading-tight truncate">
+                <h4 className="font-headline font-bold text-xs text-[#0B1B30] leading-tight truncate">
                   {toastNotice.title ||
                     (toastNotice.type === 'logout'
                       ? (isHindi ? 'सफलतापूर्वक लॉग आउट हुए' : 'Logged Out Successfully')
                       : (isHindi ? 'पुनः स्वागत है!' : 'Welcome Back!'))}
                 </h4>
-                <p className="text-xs text-[#5A6B82] leading-normal line-clamp-1 mt-0.5">
+                <p className="text-[11px] text-[#5A6B82] leading-tight truncate mt-0.5">
                   {toastNotice.message ||
                     (toastNotice.type === 'logout'
-                      ? (isHindi ? 'आप सुरक्षित रूप से एग्रीमार्ट से बाहर निकल चुके हैं।' : 'You have safely signed out of AgriMart. See you again!')
-                      : (isHindi ? 'अब आप सुरक्षित रूप से एग्रीमार्ट में साइन इन हैं।' : 'You are now securely signed in to AgriMart.'))}
+                      ? (isHindi ? 'आप सुरक्षित रूप से बाहर निकल चुके हैं।' : 'Signed out safely.')
+                      : (isHindi ? 'आप सुरक्षित रूप से साइन इन हैं।' : 'Signed in securely.'))}
                 </p>
               </div>
 
@@ -269,10 +256,10 @@ export default function AuthAnimationPopup() {
                 type="button"
                 whileTap={iconTap}
                 onClick={() => setToastNotice(null)}
-                className="p-1.5 rounded-full text-slate-400 hover:text-[#0B1B30] hover:bg-slate-100 transition-colors shrink-0"
+                className="p-1 rounded-md text-slate-400 hover:text-[#0B1B30] hover:bg-slate-100 transition-colors shrink-0"
                 aria-label="Dismiss notification"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </motion.button>
             </div>
           </motion.div>
