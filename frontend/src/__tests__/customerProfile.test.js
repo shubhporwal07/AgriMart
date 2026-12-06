@@ -82,53 +82,57 @@ describe('Customer Profile Page Component', () => {
     localStorage.clear();
   });
 
-  it('renders customer profile with farmer name, Kisan ID, Aadhaar number, contact number, and address', () => {
+  it('does not inject fake profile data when member has not entered details yet', () => {
     render(<ProfilePage />);
 
-    // Farmer Name
+    // Auth name and email are shown
     expect(screen.getAllByText(/Shubh Porwal/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/shubhporwal83@gmail.com/i).length).toBeGreaterThan(0);
 
-    // Kisan ID presence
-    expect(screen.getAllByText(/KISAN-PB-2024/i).length).toBeGreaterThan(0);
-
-    // Aadhaar number (masked by default)
-    expect(screen.getAllByText(/•••• •••• 9142/i).length).toBeGreaterThan(0);
-
-    // Contact number
-    expect(screen.getAllByText(/9876543210/i).length).toBeGreaterThan(0);
-
-    // Address
-    expect(screen.getAllByText(/Farm No. 14/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Phagwara/i).length).toBeGreaterThan(0);
-
-    // Agricultural details
-    expect(screen.getAllByText(/12.5 Acres/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Basmati Rice/i).length).toBeGreaterThan(0);
+    // No fake hardcoded Aadhaar, phone, land size, or address is injected
+    expect(screen.queryByText(/5849 2038 9142/)).toBeNull();
+    expect(screen.queryByText(/9876543210/)).toBeNull();
+    expect(screen.queryByText(/12\.5 Acres/i)).toBeNull();
+    expect(screen.queryByText(/Farm No\. 14/i)).toBeNull();
+    expect(screen.getAllByText(/Not provided/i).length).toBeGreaterThan(0);
   });
 
-  it('toggles Aadhaar visibility when clicking the Show/Hide button', () => {
+  it('renders user-saved profile details and toggles Aadhaar visibility when Show/Hide is clicked', () => {
+    localStorage.setItem(
+      'agrimart_kisan_profile_cust-shubh-123',
+      JSON.stringify({
+        fullName: 'Shubh Porwal',
+        kisanId: 'KISAN-PB-2024-8849',
+        aadhaarNumber: '5849 2038 9142',
+        phone: '9876543210',
+        email: 'shubhporwal83@gmail.com',
+        landSize: '12.5 Acres',
+        primaryCrops: 'Basmati Rice',
+        farmAddress: 'Farm No. 14',
+        city: 'Phagwara',
+      })
+    );
+
     render(<ProfilePage />);
 
-    // Initially masked in both the card and the details panel
     expect(screen.getAllByText('•••• •••• 9142').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/KISAN-PB-2024-8849/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/9876543210/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Farm No\. 14/i).length).toBeGreaterThan(0);
 
-    // Click Show
     const toggleBtns = screen.getAllByRole('button', { name: /show/i });
     fireEvent.click(toggleBtns[0]);
 
-    // Now unmasked
     expect(screen.getAllByText('5849 2038 9142').length).toBeGreaterThanOrEqual(1);
   });
 
-  it('switches to editing mode when Edit Profile button is clicked', () => {
+  it('switches to editing mode and lets the logged-in member enter their own details', () => {
     render(<ProfilePage />);
 
     const editBtn = screen.getByRole('button', { name: /edit profile/i });
     fireEvent.click(editBtn);
 
-    // Input fields should now be present
     expect(screen.getByDisplayValue('Shubh Porwal')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('9876543210')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /save changes/i })).toBeInTheDocument();
   });
 });

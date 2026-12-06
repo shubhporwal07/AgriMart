@@ -227,15 +227,19 @@ export default function ProductCard({
 
       {/* Meta: Rating and Unit */}
       <div className="flex items-center justify-between text-xs mb-1 gap-1">
-        <div className="flex items-center gap-0.5 sm:gap-1 text-[#FF9F43] shrink-0">
-          <span className="material-symbols-outlined text-[13px] sm:text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            star
-          </span>
-          <span className="font-bold text-[#263449] text-[11px] sm:text-xs">{product.rating ? Number(product.rating).toFixed(1) : '5.0'}</span>
-          {Boolean(product.reviewCount) && (
+        {Number(product.rating) > 0 && Number(product.reviewCount) > 0 ? (
+          <div className="flex items-center gap-0.5 sm:gap-1 text-[#FF9F43] shrink-0">
+            <span className="material-symbols-outlined text-[13px] sm:text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+              star
+            </span>
+            <span className="font-bold text-[#263449] text-[11px] sm:text-xs">{Number(product.rating).toFixed(1)}</span>
             <span className="text-[#74777E] text-[10px] sm:text-[11px] hidden xs:inline sm:inline">({product.reviewCount})</span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <span className="text-[10px] sm:text-[11px] text-[#74777E] font-medium shrink-0">
+            {isHindi ? 'कोई समीक्षा नहीं' : 'No reviews'}
+          </span>
+        )}
         <span className="text-[10px] sm:text-[11px] font-bold text-[#142B4A] bg-amber-50/80 border border-amber-200/60 px-1.5 sm:px-2 py-0.5 rounded-md min-w-0 flex items-center gap-0.5 sm:gap-1 overflow-hidden">
           <span className="shrink-0 flex items-center text-[#142B4A]">
             {/\b(ml|l|ltr|litres?|liters?)\b/i.test(product.unit || product.packSize || '') ? (

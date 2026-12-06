@@ -74,38 +74,40 @@ export default function ProfilePage() {
     return user?.uid ? `agrimart_kisan_profile_${user.uid}` : 'agrimart_kisan_profile_guest';
   }, [user]);
 
-  // Default initial profile data
+  // Default initial profile data — strictly derived from logged-in user only (no fake defaults)
   const defaultProfile = useMemo(() => {
-    const displayName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Shubh Porwal');
-    const email = user?.email || 'shubhporwal83@gmail.com';
-    const numHash = hashString(email || 'shubh');
-    const suffix = String(numHash % 9000 + 1000);
+    const displayName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+    const email = user?.email || '';
+    const phone = user?.phoneNumber ? String(user.phoneNumber).replace(/^\+91/, '').trim() : '';
+    const memberSince = user?.metadata?.creationTime
+      ? new Date(user.metadata.creationTime).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+      : '';
 
     return {
       fullName: displayName,
-      kisanId: `KISAN-PB-2024-${suffix}`,
-      aadhaarNumber: '5849 2038 9142',
-      phone: '9876543210',
-      alternatePhone: '9876543211',
-      email: email,
-      gender: 'Male',
-      age: '34',
-      landSize: '12.5 Acres',
-      ownershipType: 'Self-Owned (Ancestral Land)',
-      primaryCrops: 'Basmati Rice (1121), Sharbati Wheat, Mustard, Vegetables',
-      soilType: 'Alluvial Loam (pH 7.2)',
-      irrigationSource: 'Solar Submersible Tubewell + Drip System',
-      fpoName: 'Doaba Kisan Producer Organization (DKPO)',
-      kccStatus: 'Active (Punjab National Bank)',
-      farmAddress: 'Farm No. 14, Near GT Road / Canal Bridge',
-      village: 'Model Town / LPU Rural Perimeter',
-      city: 'Phagwara',
-      district: 'Kapurthala',
-      state: 'Punjab',
-      pincode: '144401',
-      deliveryDirections: 'Near Primary School water tank, accessible by tractor & delivery tempo',
-      memberSince: 'October 2023',
-      tier: 'AgriMart Gold Kisan',
+      kisanId: '',
+      aadhaarNumber: '',
+      phone,
+      alternatePhone: '',
+      email,
+      gender: '',
+      age: '',
+      landSize: '',
+      ownershipType: '',
+      primaryCrops: '',
+      soilType: '',
+      irrigationSource: '',
+      fpoName: '',
+      kccStatus: '',
+      farmAddress: '',
+      village: '',
+      city: '',
+      district: '',
+      state: '',
+      pincode: '',
+      deliveryDirections: '',
+      memberSince,
+      tier: '',
     };
   }, [user]);
 
@@ -118,21 +120,23 @@ export default function ProfilePage() {
 
     let loadedProfile = null;
     try {
-      const localData = localStorage.getItem(profileStorageKey);
+      const localData = user?.uid ? localStorage.getItem(profileStorageKey) : null;
       if (localData) {
         loadedProfile = JSON.parse(localData);
-      } else {
-        // Fallback: check legacy saved address from cart
-        const savedAddress = localStorage.getItem(`agrimart_saved_address_${user?.uid}`) || localStorage.getItem('agrimart_saved_address');
+      } else if (user?.uid) {
+        // Fallback: check user-scoped saved address from cart
+        const savedAddress = localStorage.getItem(`agrimart_saved_address_${user.uid}`);
         if (savedAddress) {
           const parsedAddr = JSON.parse(savedAddress);
           loadedProfile = {
             ...defaultProfile,
             fullName: parsedAddr.fullName || defaultProfile.fullName,
             phone: parsedAddr.phone || defaultProfile.phone,
-            farmAddress: parsedAddr.addressLine1 || defaultProfile.farmAddress,
-            city: parsedAddr.city || defaultProfile.city,
-            pincode: parsedAddr.pincode || defaultProfile.pincode,
+            farmAddress: parsedAddr.addressLine1 || '',
+            city: parsedAddr.city || '',
+            pincode: parsedAddr.pincode || '',
+            state: parsedAddr.state || '',
+            village: parsedAddr.flatBuilding || '',
           };
         }
       }
@@ -192,12 +196,11 @@ export default function ProfilePage() {
     try {
       setProfile(editFormData);
 
-      // 1. Save to local storage
-      if (typeof window !== 'undefined') {
+      // 1. Save to user-scoped local storage
+      if (typeof window !== 'undefined' && user?.uid) {
         localStorage.setItem(profileStorageKey, JSON.stringify(editFormData));
-        localStorage.setItem('agrimart_kisan_profile', JSON.stringify(editFormData));
 
-        // Sync with cart address
+        // Sync with user-scoped cart address
         const cartAddress = {
           fullName: editFormData.fullName,
           phone: editFormData.phone,
@@ -207,11 +210,10 @@ export default function ProfilePage() {
           state: editFormData.state,
           flatBuilding: editFormData.village,
         };
-        if (user?.uid) {
-          localStorage.setItem(`agrimart_saved_address_${user.uid}`, JSON.stringify(cartAddress));
+        localStorage.setItem(`agrimart_saved_address_${user.uid}`, JSON.stringify(cartAddress));
+        if (editFormData.fullName) {
+          localStorage.setItem('agrimart_user_name', editFormData.fullName);
         }
-        localStorage.setItem('agrimart_saved_address', JSON.stringify(cartAddress));
-        localStorage.setItem('agrimart_user_name', editFormData.fullName);
       }
 
       // 2. Sync to Firebase if authenticated
@@ -237,15 +239,18 @@ export default function ProfilePage() {
     setIsEditing(false);
   };
 
-  // Format Aadhaar display
+  // Format Aadhaar display (returns 'Not provided' if user hasn't entered Aadhaar yet)
   const formattedAadhaar = useMemo(() => {
-    const raw = (profile.aadhaarNumber || '5849 2038 9142').replace(/\s+/g, '');
+    const raw = (profile.aadhaarNumber || '').replace(/\s+/g, '');
+    if (!raw) {
+      return isHindi ? 'दर्ज नहीं' : 'Not provided';
+    }
     if (showAadhaar) {
       return raw.replace(/(\d{4})/g, '$1 ').trim();
     }
-    const lastFour = raw.slice(-4) || '9142';
+    const lastFour = raw.slice(-4);
     return `•••• •••• ${lastFour}`;
-  }, [profile.aadhaarNumber, showAadhaar]);
+  }, [profile.aadhaarNumber, showAadhaar, isHindi]);
 
   return (
     <div className="min-h-screen bg-[#FAF5EB] text-[#263449] flex flex-col selection:bg-[#FF9F43]/30">
@@ -374,38 +379,44 @@ export default function ProfilePage() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">
-                    {profile.fullName}
+                    {profile.fullName || (isHindi ? 'किसान सदस्य' : 'AgriMart Member')}
                   </h1>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    {t('profile.verifiedFarmer', 'Verified Farmer')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                    <Award className="w-3.5 h-3.5 text-amber-600" />
-                    {profile.tier}
-                  </span>
+                  {Boolean(profile.aadhaarNumber || profile.kisanId) && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      {t('profile.verifiedFarmer', 'Verified Farmer')}
+                    </span>
+                  )}
+                  {Boolean(profile.tier) && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                      <Award className="w-3.5 h-3.5 text-amber-600" />
+                      {profile.tier}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-y-1 gap-x-4 mt-2 text-xs sm:text-sm text-slate-600">
-                  <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[17px] text-[#FF9F43]">badge</span>
-                    <span className="font-mono font-bold text-slate-800">{profile.kisanId}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyKisanId}
-                      className="p-1 hover:bg-slate-100 rounded-md text-slate-500 hover:text-slate-800 transition-colors"
-                      title="Copy Kisan ID"
-                    >
-                      {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
+                  {profile.kisanId && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-[17px] text-[#FF9F43]">badge</span>
+                      <span className="font-mono font-bold text-slate-800">{profile.kisanId}</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyKisanId}
+                        className="p-1 hover:bg-slate-100 rounded-md text-slate-500 hover:text-slate-800 transition-colors"
+                        title="Copy Kisan ID"
+                      >
+                        {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  )}
                   <div className="flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="truncate">{profile.email}</span>
+                    <span className="truncate">{profile.email || 'Not provided'}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5 text-slate-400" />
-                    <span>+91 {profile.phone}</span>
+                    <span>{profile.phone ? `+91 ${profile.phone}` : 'Not provided'}</span>
                   </div>
                 </div>
               </div>
@@ -415,15 +426,15 @@ export default function ProfilePage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
               <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-center">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">{t('profile.cultivatedLand', 'Cultivated Land')}</span>
-                <span className="text-sm sm:text-base font-extrabold text-[#0B1B30] mt-0.5 block">{profile.landSize}</span>
+                <span className="text-sm sm:text-base font-extrabold text-[#0B1B30] mt-0.5 block">{profile.landSize || '—'}</span>
               </div>
               <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-center">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">{t('profile.deliveryHub', 'Delivery Hub')}</span>
-                <span className="text-sm sm:text-base font-extrabold text-[#16A34A] mt-0.5 block">{profile.city}</span>
+                <span className="text-sm sm:text-base font-extrabold text-[#16A34A] mt-0.5 block">{profile.city || '—'}</span>
               </div>
               <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200/80 text-center col-span-2 sm:col-span-1">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block">{t('profile.kccCredit', 'KCC Credit')}</span>
-                <span className="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5 block">{t('profile.approved', 'Approved')}</span>
+                <span className="text-sm sm:text-base font-extrabold text-amber-700 mt-0.5 block">{profile.kccStatus || '—'}</span>
               </div>
             </div>
           </div>
@@ -470,16 +481,18 @@ export default function ProfilePage() {
                 <div className="text-[10px] uppercase font-bold tracking-wider text-slate-300">{t('profile.kisanId', 'Kisan Identifier')}</div>
                 <div className="flex items-center justify-between mt-0.5">
                   <span className="font-mono text-lg sm:text-xl font-black tracking-wider text-[#FF9F43] drop-shadow-sm">
-                    {profile.kisanId}
+                    {profile.kisanId || (isHindi ? 'अनिर्धारित' : 'Not provided')}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyKisanId}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
-                    title="Copy Kisan ID"
-                  >
-                    {copiedId ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                  </button>
+                  {profile.kisanId && (
+                    <button
+                      type="button"
+                      onClick={handleCopyKisanId}
+                      className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                      title="Copy Kisan ID"
+                    >
+                      {copiedId ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -487,19 +500,21 @@ export default function ProfilePage() {
               <div className="grid grid-cols-2 gap-3 mb-4 text-xs relative z-10">
                 <div>
                   <span className="text-[10px] text-slate-400 block font-medium">{t('profile.farmerName', 'Farmer Name')}</span>
-                  <span className="font-bold text-white tracking-wide truncate block">{profile.fullName}</span>
+                  <span className="font-bold text-white tracking-wide truncate block">{profile.fullName || 'Not provided'}</span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] text-slate-400 block font-medium">{t('profile.aadhaarNumber', 'Aadhaar (e-KYC)')}</span>
-                    <button
-                      type="button"
-                      onClick={() => setShowAadhaar(!showAadhaar)}
-                      className="text-slate-400 hover:text-white transition-colors p-0.5"
-                      title={showAadhaar ? 'Hide Aadhaar' : 'Show Aadhaar'}
-                    >
-                      {showAadhaar ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    </button>
+                    {profile.aadhaarNumber && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAadhaar(!showAadhaar)}
+                        className="text-slate-400 hover:text-white transition-colors p-0.5"
+                        title={showAadhaar ? 'Hide Aadhaar' : 'Show Aadhaar'}
+                      >
+                        {showAadhaar ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    )}
                   </div>
                   <span className="font-mono font-bold text-white tracking-wider block">{formattedAadhaar}</span>
                 </div>
@@ -509,11 +524,11 @@ export default function ProfilePage() {
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/10 text-xs relative z-10">
                 <div>
                   <span className="text-[10px] text-slate-400 block font-medium">{t('profile.deliveryHub', 'Dark Store Hub')}</span>
-                  <span className="font-semibold text-emerald-300 truncate block">Hub @ {profile.city}</span>
+                  <span className="font-semibold text-emerald-300 truncate block">{profile.city ? `Hub @ ${profile.city}` : 'Not provided'}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 block font-medium">{isHindi ? 'सदस्यता' : 'Member Since'}</span>
-                  <span className="font-semibold text-slate-200 block">{profile.memberSince}</span>
+                  <span className="font-semibold text-slate-200 block">{profile.memberSince || '—'}</span>
                 </div>
               </div>
 
@@ -636,7 +651,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-bold text-slate-800 text-sm border border-stone-200/60">
-                      {profile.fullName}
+                      {profile.fullName || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -654,15 +669,17 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-mono font-bold text-[#FF9F43] text-sm border border-stone-200/60 flex items-center justify-between">
-                      <span>{profile.kisanId}</span>
-                      <button
-                        type="button"
-                        onClick={handleCopyKisanId}
-                        className="text-slate-400 hover:text-slate-700 p-0.5"
-                        title="Copy"
-                      >
-                        {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      </button>
+                      <span>{profile.kisanId || <span className="font-sans text-slate-400 font-normal">Not provided</span>}</span>
+                      {profile.kisanId && (
+                        <button
+                          type="button"
+                          onClick={handleCopyKisanId}
+                          className="text-slate-400 hover:text-slate-700 p-0.5"
+                          title="Copy"
+                        >
+                          {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -671,7 +688,7 @@ export default function ProfilePage() {
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-[11px] font-bold text-slate-600">{t('profile.aadhaarNumber', 'Aadhaar Card Number *')}</label>
-                    {!isEditing && (
+                    {!isEditing && profile.aadhaarNumber && (
                       <button
                         type="button"
                         onClick={() => setShowAadhaar(!showAadhaar)}
@@ -693,8 +710,10 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-mono font-bold text-slate-800 text-sm border border-stone-200/60 flex items-center justify-between">
-                      <span>{formattedAadhaar}</span>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">{t('profile.verifiedBadge', 'Verified')}</span>
+                      <span className={!profile.aadhaarNumber ? 'font-sans text-slate-400 font-normal' : ''}>{formattedAadhaar}</span>
+                      {profile.aadhaarNumber && (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">{t('profile.verifiedBadge', 'Verified')}</span>
+                      )}
                     </div>
                   )}
                 </div>
@@ -716,10 +735,12 @@ export default function ProfilePage() {
                     </div>
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-bold text-slate-800 text-sm border border-stone-200/60 flex items-center justify-between">
-                      <span>+91 {profile.phone}</span>
-                      <a href={`tel:${profile.phone}`} className="text-slate-400 hover:text-[#16A34A] p-0.5" title="Call">
-                        <Phone className="w-3.5 h-3.5" />
-                      </a>
+                      <span>{profile.phone ? `+91 ${profile.phone}` : <span className="text-slate-400 font-normal">Not provided</span>}</span>
+                      {profile.phone && (
+                        <a href={`tel:${profile.phone}`} className="text-slate-400 hover:text-[#16A34A] p-0.5" title="Call">
+                          <Phone className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>
@@ -797,7 +818,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-bold text-slate-800 text-sm border border-stone-200/60">
-                      {profile.landSize}
+                      {profile.landSize || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -811,6 +832,7 @@ export default function ProfilePage() {
                       onChange={(e) => handleInputChange('ownershipType', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B1B30] bg-white"
                     >
+                      <option value="">{isHindi ? 'चुनें...' : 'Select ownership type...'}</option>
                       <option value="Self-Owned (Ancestral Land)">{t('profile.selfOwned', 'Self-Owned (Ancestral Land)')}</option>
                       <option value="Tenant / Leased Farmland">{t('profile.tenantFarmland', 'Tenant / Leased Farmland')}</option>
                       <option value="Joint Family Holding">{t('profile.jointFamily', 'Joint Family Holding')}</option>
@@ -818,7 +840,7 @@ export default function ProfilePage() {
                     </select>
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.ownershipType}
+                      {profile.ownershipType || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -836,7 +858,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-semibold text-slate-800 text-sm border border-stone-200/60">
-                      {profile.primaryCrops}
+                      {profile.primaryCrops || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -854,7 +876,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.soilType}
+                      {profile.soilType || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -872,7 +894,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.irrigationSource}
+                      {profile.irrigationSource || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -890,7 +912,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.fpoName}
+                      {profile.fpoName || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -908,8 +930,8 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-bold text-emerald-800 text-sm border border-stone-200/60 flex items-center justify-between">
-                      <span>{profile.kccStatus}</span>
-                      <span className="material-symbols-outlined text-[16px] text-emerald-600">verified</span>
+                      <span>{profile.kccStatus || <span className="text-slate-400 font-normal">Not provided</span>}</span>
+                      {profile.kccStatus && <span className="material-symbols-outlined text-[16px] text-emerald-600">verified</span>}
                     </div>
                   )}
                 </div>
@@ -948,7 +970,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.farmAddress}
+                      {profile.farmAddress || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -966,7 +988,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.village}
+                      {profile.village || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -980,11 +1002,11 @@ export default function ProfilePage() {
                       value={editFormData.city}
                       onChange={(e) => handleInputChange('city', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B1B30]"
-                      placeholder="e.g. Phagwara"
+                      placeholder="e.g. Etawah"
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-bold text-slate-800 text-sm border border-stone-200/60">
-                      {profile.city}
+                      {profile.city || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -998,11 +1020,11 @@ export default function ProfilePage() {
                       value={editFormData.state}
                       onChange={(e) => handleInputChange('state', e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B1B30]"
-                      placeholder="e.g. Punjab"
+                      placeholder="e.g. Uttar Pradesh"
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-medium text-slate-800 text-sm border border-stone-200/60">
-                      {profile.state}
+                      {profile.state || <span className="text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -1021,7 +1043,7 @@ export default function ProfilePage() {
                     />
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl font-mono font-bold text-slate-800 text-sm border border-stone-200/60">
-                      {profile.pincode}
+                      {profile.pincode || <span className="font-sans text-slate-400 font-normal">Not provided</span>}
                     </div>
                   )}
                 </div>
@@ -1040,7 +1062,7 @@ export default function ProfilePage() {
                   ) : (
                     <div className="p-3 bg-stone-50 rounded-xl text-slate-700 text-xs border border-stone-200/60 flex items-start gap-2">
                       <span className="material-symbols-outlined text-[16px] text-slate-400 mt-0.5">near_me</span>
-                      <span>{profile.deliveryDirections}</span>
+                      <span>{profile.deliveryDirections || <span className="text-slate-400">Not provided</span>}</span>
                     </div>
                   )}
                 </div>
@@ -1052,7 +1074,7 @@ export default function ProfilePage() {
                   <span className="material-symbols-outlined text-[20px] text-[#16A34A]">warehouse</span>
                   <div>
                     <span className="font-bold text-emerald-950">{t('profile.nearestDarkStore', 'Nearest AgriMart Dark Store:')} </span>
-                    <span className="text-emerald-900 font-medium">AgriMart Kisan Hub @ LPU, Phagwara</span>
+                    <span className="text-emerald-900 font-medium">AgriMart Kisan Hub, Civil Lines, Etawah, Uttar Pradesh</span>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900">

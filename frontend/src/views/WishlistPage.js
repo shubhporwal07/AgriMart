@@ -165,15 +165,21 @@ export default function WishlistPage() {
 
                       {/* Rating */}
                       <div className="flex items-center gap-1 text-xs mb-1">
-                        <span
-                          className="material-symbols-outlined text-[14px] text-[#FF9F43]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          star
-                        </span>
-                        <span className="font-bold text-[#263449]">{product.rating ? Number(product.rating).toFixed(1) : '5.0'}</span>
-                        {Boolean(product.reviewCount) && (
-                          <span className="text-[#74777E] text-[11px]">({product.reviewCount})</span>
+                        {Number(product.rating) > 0 && Number(product.reviewCount) > 0 ? (
+                          <>
+                            <span
+                              className="material-symbols-outlined text-[14px] text-[#FF9F43]"
+                              style={{ fontVariationSettings: "'FILL' 1" }}
+                            >
+                              star
+                            </span>
+                            <span className="font-bold text-[#263449]">{Number(product.rating).toFixed(1)}</span>
+                            <span className="text-[#74777E] text-[11px]">({product.reviewCount})</span>
+                          </>
+                        ) : (
+                          <span className="text-[#74777E] text-[11px] font-medium">
+                            {isHindi ? 'कोई समीक्षा नहीं' : 'No reviews'}
+                          </span>
                         )}
                       </div>
 

@@ -43,32 +43,29 @@ describe('AboutUsPage Component', () => {
     expect(screen.getByText('Direct Farm Dispatch')).toBeInTheDocument();
   });
 
-  it('renders regional dark store hubs and allows toggling between Phagwara and Etawah', () => {
+  it('renders the Etawah Uttar Pradesh regional dark store hub as default and excludes Punjab hub', () => {
     render(<AboutUsPage />);
 
-    // Phagwara active by default
-    expect(screen.getByText(/AgriMart Kisan Hub #01 \(Punjab\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Lovely Professional University Agro Corridor/i)).toBeInTheDocument();
-
-    // Click Etawah hub tab
-    const etawahBtn = screen.getByRole('button', { name: /AgriMart Kisan Hub #02/i });
-    fireEvent.click(etawahBtn);
-
-    // Etawah details should now be visible
-    expect(screen.getByText(/AgriMart Kisan Hub #02 \(Uttar Pradesh\)/i)).toBeInTheDocument();
+    // Etawah UP hub is active by default
+    expect(screen.getByText(/AgriMart Kisan Hub #01 \(Etawah, Uttar Pradesh\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Civil Lines, Near Agriculture Mandi/i)).toBeInTheDocument();
+
+    // No Punjab hub exists
+    expect(screen.queryByText(/Lovely Professional University Agro Corridor/i)).toBeNull();
   });
 
-  it('renders certifications and farmer testimonials', () => {
+  it('renders certifications and Etawah UP farmer testimonials only', () => {
     render(<AboutUsPage />);
 
     // Certifications
     expect(screen.getByText(/Seed Act 1966 & Rules 1968/i)).toBeInTheDocument();
     expect(screen.getByText(/Fertilizer Control Order \(FCO\) 1985/i)).toBeInTheDocument();
 
-    // Farmer Testimonials
-    expect(screen.getByText(/Sardar Gurpreet Singh/i)).toBeInTheDocument();
+    // Etawah UP Farmer Testimonials only
     expect(screen.getByText(/Rameshwar Dayal Yadav/i)).toBeInTheDocument();
-    expect(screen.getByText(/Harjit Kaur/i)).toBeInTheDocument();
+    expect(screen.getByText(/Brijesh Kumar Tiwari/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sunita Verma/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Sardar Gurpreet Singh/i)).toBeNull();
+    expect(screen.queryByText(/Harjit Kaur/i)).toBeNull();
   });
 });

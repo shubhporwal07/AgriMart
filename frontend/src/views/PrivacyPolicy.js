@@ -101,8 +101,8 @@ export default function PrivacyPolicy() {
             <p>
               {isHindi ? 'ईमेल: ' : 'Email: '}<strong>privacy@agrimart.farm</strong><br />
               {isHindi
-                ? 'एग्रीमार्ट किसान क्विक कॉमर्स प्राइवेट लिमिटेड, सेंट्रल किसान हब #01, फगवाड़ा, कपूरथला, पंजाब - 144401'
-                : 'AgriMart Kisan Quick Commerce Private Limited, Central Kisan Hub #01, Phagwara, Kapurthala, Punjab - 144401'}
+                ? 'एग्रीमार्ट किसान क्विक कॉमर्स प्राइवेट लिमिटेड, सेंट्रल किसान हब #01, सिविल लाइंस, इटावा, उत्तर प्रदेश - 206001'
+                : 'AgriMart Kisan Quick Commerce Private Limited, Central Kisan Hub #01, Civil Lines, Etawah, Uttar Pradesh - 206001'}
             </p>
           </div>
         </div>

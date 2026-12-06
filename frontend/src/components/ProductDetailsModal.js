@@ -74,9 +74,7 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
           productReviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) /
           productReviews.length
         ).toFixed(1)
-      : typeof product?.rating === 'number'
-      ? product.rating.toFixed(1)
-      : '5.0';
+      : null;
 
   useEffect(() => {
     setCurrentImageIndex(0);
@@ -496,19 +494,27 @@ export default function ProductDetailsModal({ product, onClose, onSelectProduct 
                 </div>
               </div>
 
-              {/* Rating & Review */}
+              {/* Rating & Review - only show stars when real verified reviews exist */}
               <div className="flex items-center gap-2 mt-2">
-                <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg text-xs font-bold">
-                  <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    star
+                {productReviews.length > 0 && liveAvgRating ? (
+                  <>
+                    <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg text-xs font-bold">
+                      <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        star
+                      </span>
+                      <span>{liveAvgRating}</span>
+                    </div>
+                    <span className="text-xs text-[#5A6B82]">
+                      {isHindi
+                        ? `(${productReviews.length} सत्यापित समीक्षाएं)`
+                        : `(${productReviews.length} verified review${productReviews.length !== 1 ? 's' : ''})`}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xs text-[#5A6B82] font-medium">
+                    {isHindi ? 'अभी कोई समीक्षा नहीं' : 'No reviews yet'}
                   </span>
-                  <span>{liveAvgRating}</span>
-                </div>
-                <span className="text-xs text-[#5A6B82]">
-                  {productReviews.length > 0
-                    ? (isHindi ? `(${productReviews.length} सत्यापित समीक्षाएं)` : `(${productReviews.length} verified review${productReviews.length !== 1 ? 's' : ''})`)
-                    : (isHindi ? '(अभी कोई समीक्षा नहीं)' : '(No reviews yet)')}
-                </span>
+                )}
               </div>
 
               {/* Price Block */}

@@ -60,4 +60,16 @@ describe('ProductCard Component', () => {
 
     expect(screen.getByText('⚡ Fast Dispatch')).toBeInTheDocument();
   });
+
+  it('shows "No reviews" without fake 5.0 stars when a product has 0 reviews', () => {
+    const unreviewedProduct = {
+      ...sampleProduct,
+      rating: 0,
+      reviewCount: 0,
+    };
+    render(<ProductCard product={unreviewedProduct} onSelectProduct={vi.fn()} />);
+
+    expect(screen.getByText('No reviews')).toBeInTheDocument();
+    expect(screen.queryByText('5.0')).toBeNull();
+  });
 });

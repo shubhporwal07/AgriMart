@@ -31,7 +31,7 @@ import { buttonTap, EASE } from '../utils/motion';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const stats = [
-  { value: '250,000+', label: 'Kisan Families Empowered', subtext: 'Across Punjab & Uttar Pradesh' },
+  { value: '250,000+', label: 'Kisan Families Empowered', subtext: 'Across Etawah & Uttar Pradesh' },
   { value: '98.4%', label: 'Certified Germination Rate', subtext: 'Tested in Seed Act accredited labs' },
   { value: '1,200+', label: 'FPOs & Cooperatives', subtext: 'Bulk input procurement partners' },
   { value: '₹4.8 Cr+', label: 'Direct Input Cost Savings', subtext: 'Eliminating middleman markups' },
@@ -74,36 +74,18 @@ const pillars = [
 
 const hubs = [
   {
-    id: 'phagwara',
-    name: 'AgriMart Kisan Hub #01 (Punjab)',
-    location: 'Lovely Professional University Agro Corridor, Phagwara',
-    district: 'Kapurthala - 144411',
-    coverage: 'Phagwara, Jalandhar, Hoshiarpur, Ludhiana perimeter (&le; 30 km)',
-    specialties: 'Basmati Paddy (1121, 1509), High-Yield Wheat (HD-3086), Water Soluble NPK, Bio-Pesticides',
-    capacity: '25,000 Quintals Storage with cold-chain seed vault',
-    status: 'Operational & Dispatching Daily',
-  },
-  {
     id: 'etawah',
-    name: 'AgriMart Kisan Hub #02 (Uttar Pradesh)',
+    name: 'AgriMart Kisan Hub #01 (Etawah, Uttar Pradesh)',
     location: 'Civil Lines, Near Agriculture Mandi, Etawah',
-    district: 'Etawah - 206001',
-    coverage: 'Etawah, Bharthana, Jaswantnagar, Saifai (&le; 30 km)',
-    specialties: 'Mustard Seeds, Micronutrient Foliar Sprays, Bio-Compost, Potato Crop Protection',
-    capacity: '18,000 Quintals Storage with automated packaging',
+    district: 'Etawah, Uttar Pradesh - 206001',
+    coverage: 'Etawah, Bharthana, Jaswantnagar, Saifai (≤ 30 km)',
+    specialties: 'Mustard Seeds, Hybrid Wheat & Paddy, Micronutrient Foliar Sprays, Bio-Compost, Crop Protection',
+    capacity: '18,000 Quintals Storage with cold-chain seed vault & automated packaging',
     status: 'Operational & Dispatching Daily',
   },
 ];
 
 const testimonials = [
-  {
-    name: 'Sardar Gurpreet Singh',
-    role: 'Basmati Paddy & Wheat Grower',
-    village: 'Chachoki, Phagwara, Punjab',
-    quote: 'Last season, local shopkeepers sold adulterated hybrid seeds that failed to sprout. With AgriMart, our Basmati 1121 crop stand was 99% uniform. The farm delivery vehicle dropped all 12 bags straight at my tubewell.',
-    rating: 5,
-    crop: '18 Acres Paddy',
-  },
   {
     name: 'Rameshwar Dayal Yadav',
     role: 'Mustard & Vegetable Progressive Farmer',
@@ -113,12 +95,20 @@ const testimonials = [
     crop: '14 Acres Mustard',
   },
   {
-    name: 'Harjit Kaur',
-    role: 'FPO Secretary & Organic Farmer',
-    village: 'LPU Agro Rural Belt, Punjab',
-    quote: 'Having certified vermicompost and neem oil with batch testing certificates gives our organic produce genuine credibility in the mandi. Direct transparent pricing without dealer commissions.',
+    name: 'Brijesh Kumar Tiwari',
+    role: 'Wheat & Potato Grower',
+    village: 'Bharthana, Etawah, UP',
+    quote: 'Earlier local dealers gave us mixed seed lots with poor germination. Since switching to AgriMart Etawah Hub, every bag arrives sealed with batch purity details right to our village road.',
     rating: 5,
-    crop: '25 Acres Organic FPO',
+    crop: '12 Acres Wheat & Potato',
+  },
+  {
+    name: 'Sunita Verma',
+    role: 'FPO Coordinator & Organic Farmer',
+    village: 'Saifai, Etawah, UP',
+    quote: 'Having certified vermicompost and neem oil with batch testing certificates gives our organic produce genuine credibility in the Etawah mandi. Direct transparent pricing without middlemen.',
+    rating: 5,
+    crop: '20 Acres Organic FPO',
   },
 ];
 
@@ -131,12 +121,12 @@ const certifications = [
 ];
 
 export default function AboutUsPage() {
-  const [activeHub, setActiveHub] = useState('phagwara');
+  const [activeHub, setActiveHub] = useState('etawah');
   const { t, language } = useLanguage();
   const isHindi = language === 'hi';
 
   const localizedStats = [
-    { value: '250,000+', label: t('about.statFamilies', 'Kisan Families Empowered'), subtext: t('about.statFamiliesSub', 'Across Punjab & Uttar Pradesh') },
+    { value: '250,000+', label: t('about.statFamilies', 'Kisan Families Empowered'), subtext: t('about.statFamiliesSub', 'Across Etawah & Uttar Pradesh') },
     { value: '98.4%', label: t('about.statGermination', 'Certified Germination Rate'), subtext: t('about.statGerminationSub', 'Tested in Seed Act accredited labs') },
     { value: '1,200+', label: t('about.statFpos', 'FPOs & Cooperatives'), subtext: t('about.statFposSub', 'Bulk input procurement partners') },
     { value: '₹4.8 Cr+', label: t('about.statSavings', 'Direct Input Cost Savings'), subtext: t('about.statSavingsSub', 'Eliminating middleman markups') },
@@ -220,7 +210,7 @@ export default function AboutUsPage() {
               transition={{ duration: 0.6, delay: 0.2, ease: EASE.out }}
               className="text-slate-300 text-sm sm:text-lg max-w-3xl mx-auto leading-relaxed mb-8"
             >
-              {t('about.heroDesc', 'AgriMart connects certified seed breeders, FCO-accredited fertilizer producers, and agricultural research institutes directly with farmers. Operating regional dark store hubs in Phagwara and Etawah, we eliminate intermediary markups and deliver verified farm inputs within hours.')}
+              {t('about.heroDesc', 'AgriMart connects certified seed breeders, FCO-accredited fertilizer producers, and agricultural research institutes directly with farmers. Operating our regional dark store hub in Etawah, Uttar Pradesh, we eliminate intermediary markups and deliver verified farm inputs within hours.')}
             </motion.p>
 
             {/* CTAs */}
@@ -278,7 +268,7 @@ export default function AboutUsPage() {
               </div>
 
               <h2 className="text-2xl sm:text-4xl font-black text-[#0B1B30] leading-tight">
-                {t('about.storyHeading', 'Born in the fertile soil of Punjab to solve the ₹22,000 Crore spurious input crisis.')}
+                {t('about.storyHeading', 'Born in the fertile heartland of Etawah, Uttar Pradesh to solve the ₹22,000 Crore spurious input crisis.')}
               </h2>
 
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
@@ -330,7 +320,7 @@ export default function AboutUsPage() {
                     {t('about.farmerFirstDesc', 'Lab-verified germination stand and nutrient purity in every single pack.')}
                   </h3>
                   <p className="text-xs text-slate-300 mt-2">
-                    {t('about.inspectedAt', 'Batch-inspected at Phagwara Kisan Hub & Etawah Regional Center.')}
+                    {t('about.inspectedAt', 'Batch-inspected at Etawah Regional Kisan Hub, Uttar Pradesh.')}
                   </p>
                 </div>
               </div>

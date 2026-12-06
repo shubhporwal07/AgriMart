@@ -31,8 +31,8 @@ export default function TermsOfService() {
             </h2>
             <p>
               {isHindi
-                ? 'एग्रीमार्ट विशेष कृषि प्रेषण पॉड्स संचालित करता है जो भारतीय किसानों को प्रमाणित बीजों, उच्च श्रेणी की जैविक खाद, घुलनशील उर्वरकों और कृषि वैज्ञानिक सहायता से जोड़ता है। डिलीवरी विकल्प (फगवाड़ा डार्क पॉड से एक्सप्रेस पार्सल प्रेषण और मानक फ़ार्म डिलीवरी) सड़क सुरक्षा और ऑर्डर दबाव समय के अधीन हैं।'
-                : 'AgriMart operates specialized agricultural dispatch pods connecting Indian farmers with certified seeds, high-grade organic manure, water-soluble fertilizers, and agronomist support. Delivery options (Express Parcel Dispatch and Standard Farm Delivery from Phagwara Dark Pod) are subject to road safety and order surge windows.'}
+                ? 'एग्रीमार्ट विशेष कृषि प्रेषण पॉड्स संचालित करता है जो भारतीय किसानों को प्रमाणित बीजों, उच्च श्रेणी की जैविक खाद, घुलनशील उर्वरकों और कृषि वैज्ञानिक सहायता से जोड़ता है। डिलीवरी विकल्प (इटावा डार्क पॉड से एक्सप्रेस पार्सल प्रेषण और मानक फ़ार्म डिलीवरी) सड़क सुरक्षा और ऑर्डर दबाव समय के अधीन हैं।'
+                : 'AgriMart operates specialized agricultural dispatch pods connecting Indian farmers with certified seeds, high-grade organic manure, water-soluble fertilizers, and agronomist support. Delivery options (Express Parcel Dispatch and Standard Farm Delivery from Etawah Dark Pod) are subject to road safety and order surge windows.'}
             </p>
 
             <h2 className="text-lg font-bold text-[#142B4A] mt-8 mb-4 tracking-wide uppercase">
@@ -58,8 +58,8 @@ export default function TermsOfService() {
             </h2>
             <p>
               {isHindi
-                ? 'ये शर्तें भारत के कानूनों द्वारा शासित होती हैं, जो पंजाब के न्यायालयों के अधिकार क्षेत्र के अंतर्गत हैं।'
-                : 'These terms are governed by the laws of India, under the jurisdiction of the courts of Punjab.'}
+                ? 'ये शर्तें भारत के कानूनों द्वारा शासित होती हैं, जो उत्तर प्रदेश के न्यायालयों के अधिकार क्षेत्र के अंतर्गत हैं।'
+                : 'These terms are governed by the laws of India, under the jurisdiction of the courts of Uttar Pradesh.'}
             </p>
 
             <h2 className="text-lg font-bold text-[#142B4A] mt-8 mb-4 tracking-wide uppercase">
@@ -68,8 +68,8 @@ export default function TermsOfService() {
             <p>
               {isHindi ? 'ईमेल: ' : 'Email: '}<strong>legal@agrimart.farm</strong><br />
               {isHindi
-                ? 'एग्रीमार्ट क्विक कॉमर्स प्राइवेट लिमिटेड, सेंट्रल किसान हब #01, फगवाड़ा, कपूरथला, पंजाब - 144401'
-                : 'AgriMart Quick Commerce Private Limited, Central Kisan Hub #01, Phagwara, Kapurthala, Punjab - 144401'}
+                ? 'एग्रीमार्ट क्विक कॉमर्स प्राइवेट लिमिटेड, सेंट्रल किसान हब #01, सिविल लाइंस, इटावा, उत्तर प्रदेश - 206001'
+                : 'AgriMart Quick Commerce Private Limited, Central Kisan Hub #01, Civil Lines, Etawah, Uttar Pradesh - 206001'}
             </p>
           </div>
         </div>
