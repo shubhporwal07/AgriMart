@@ -1,22 +1,107 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ref as rtdbRef, get, push, set } from 'firebase/database';
+import { realtimeDb } from '../config/firebase';
+import { validateEmail } from '../utils/validators';
 import { buttonTap, EASE } from '../utils/motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import FeedbackWidget from './FeedbackWidget';
+
+const normalizeMobile = (value) => {
+  const compact = value.replace(/[\s\-()]/g, '');
+  if (/^\+91[6-9]\d{9}$/.test(compact)) return compact.slice(3);
+  if (/^91[6-9]\d{9}$/.test(compact)) return compact.slice(2);
+  if (/^0[6-9]\d{9}$/.test(compact)) return compact.slice(1);
+  if (/^[6-9]\d{9}$/.test(compact)) return compact;
+  return null;
+};
 
 export default function Footer() {
   const { t, isHindi } = useLanguage();
   const [contact, setContact] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [alreadySubscribed, setAlreadySubscribed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!contact) return;
-    setSubscribed(true);
-    setContact('');
-    setTimeout(() => setSubscribed(false), 5000);
+    if (submitting) return;
+
+    const trimmed = contact.trim();
+    if (!trimmed) {
+      setSubscribeError(
+        isHindi ? 'कृपया मोबाइल नंबर या ईमेल दर्ज करें।' : 'Please enter your email or mobile number.'
+      );
+      return;
+    }
+
+    const isEmail = validateEmail(trimmed);
+    const normalizedMobile = isEmail ? null : normalizeMobile(trimmed);
+    if (!isEmail && !normalizedMobile) {
+      setSubscribeError(
+        isHindi
+          ? 'कृपया सही ईमेल या 10 अंकों का मोबाइल नंबर दर्ज करें।'
+          : 'Please enter a valid email address or 10-digit mobile number.'
+      );
+      return;
+    }
+
+    const normalizedContact = isEmail ? trimmed.toLowerCase() : normalizedMobile;
+
+    setSubmitting(true);
+    setSubscribeError('');
+
+    try {
+      const subscribersRef = rtdbRef(realtimeDb, 'subscribers');
+      const existingSnap = await get(subscribersRef);
+      let isDuplicate = false;
+
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.val() || {};
+        isDuplicate = Object.values(existingData).some(
+          (entry) => String(entry?.email || '').trim().toLowerCase() === normalizedContact.toLowerCase()
+        );
+      }
+
+      if (!isDuplicate) {
+        const newSubscriberRef = push(subscribersRef);
+        await set(newSubscriberRef, {
+          id: newSubscriberRef.key,
+          email: normalizedContact,
+          contactType: isEmail ? 'email' : 'mobile',
+          subscribedAt: new Date().toISOString(),
+          source: 'Footer Newsletter',
+        });
+      }
+
+      setAlreadySubscribed(isDuplicate);
+      setSubscribed(true);
+      setContact('');
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => {
+        setSubscribed(false);
+        setAlreadySubscribed(false);
+      }, 5000);
+    } catch (err) {
+      console.error('Failed to save newsletter subscription:', err);
+      setSubscribeError(
+        isHindi
+          ? 'अभी सदस्यता सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।'
+          : 'Unable to subscribe right now. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -167,7 +252,15 @@ export default function Footer() {
                     className="bg-emerald-50 text-emerald-700 text-xs p-2 rounded-lg font-semibold flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                    <span>{isHindi ? 'सदस्यता की पुष्टि हो गई! साप्ताहिक अलर्ट सक्रिय।' : 'Subscription confirmed! Weekly alerts enabled.'}</span>
+                    <span>
+                      {alreadySubscribed
+                        ? isHindi
+                          ? 'आप पहले से ही सदस्य हैं! साप्ताहिक अलर्ट सक्रिय हैं।'
+                          : 'You are already subscribed! Weekly alerts are active.'
+                        : isHindi
+                        ? 'सदस्यता की पुष्टि हो गई! साप्ताहिक अलर्ट सक्रिय।'
+                        : 'Subscription confirmed! Weekly alerts enabled.'}
+                    </span>
                   </motion.div>
                 ) : (
                   <motion.form
@@ -177,23 +270,42 @@ export default function Footer() {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.14 }}
                     onSubmit={handleSubscribe}
-                    className="flex gap-1.5"
+                    noValidate
+                    className="flex flex-col gap-1.5"
                   >
-                    <input
-                      type="text"
-                      value={contact}
-                      onChange={(e) => setContact(e.target.value)}
-                      placeholder={isHindi ? 'मोबाइल नंबर या ईमेल दर्ज करें' : 'Enter mobile or email'}
-                      required
-                      className="bg-white border border-[#CBD5E1] px-3 py-1.5 rounded-lg text-xs text-[#263449] outline-none w-full focus:border-[#142B4A] focus:ring-2 focus:ring-[#142B4A]/15 transition-all duration-150"
-                    />
-                    <motion.button
-                      type="submit"
-                      whileTap={buttonTap}
-                      className="bg-[#142B4A] hover:bg-[#1B385D] text-white text-xs px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors duration-150 shadow-sm"
-                    >
-                      {isHindi ? 'सब्सक्राइब करें' : 'Subscribe'}
-                    </motion.button>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={contact}
+                        onChange={(e) => {
+                          setContact(e.target.value);
+                          if (subscribeError) setSubscribeError('');
+                        }}
+                        placeholder={isHindi ? 'मोबाइल नंबर या ईमेल दर्ज करें' : 'Enter mobile or email'}
+                        disabled={submitting}
+                        aria-label={isHindi ? 'मोबाइल नंबर या ईमेल' : 'Mobile number or email'}
+                        className="bg-white border border-[#CBD5E1] px-3 py-1.5 rounded-lg text-xs text-[#263449] outline-none w-full focus:border-[#142B4A] focus:ring-2 focus:ring-[#142B4A]/15 transition-all duration-150 disabled:opacity-60"
+                      />
+                      <motion.button
+                        type="submit"
+                        disabled={submitting}
+                        whileTap={buttonTap}
+                        className="bg-[#142B4A] hover:bg-[#1B385D] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs px-3 py-1.5 rounded-lg font-bold shrink-0 transition-colors duration-150 shadow-sm"
+                      >
+                        {submitting
+                          ? isHindi
+                            ? 'सहेजा जा रहा है...'
+                            : 'Saving...'
+                          : isHindi
+                          ? 'सब्सक्राइब करें'
+                          : 'Subscribe'}
+                      </motion.button>
+                    </div>
+                    {subscribeError && (
+                      <p role="alert" className="text-[11px] font-medium text-red-600">
+                        {subscribeError}
+                      </p>
+                    )}
                   </motion.form>
                 )}
               </AnimatePresence>

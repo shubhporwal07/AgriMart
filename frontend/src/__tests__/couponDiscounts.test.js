@@ -1,5 +1,23 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { DEFAULT_COUPONS } from '../contexts/CouponContext';
+import AdminCouponManager from '../components/AdminCouponManager';
+
+const mockAddCoupon = vi.fn().mockResolvedValue();
+
+vi.mock('../contexts/CouponContext', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useCoupons: () => ({
+      coupons: actual.DEFAULT_COUPONS,
+      addCoupon: mockAddCoupon,
+      deleteCoupon: vi.fn(),
+      toggleCouponStatus: vi.fn(),
+      loading: false,
+    }),
+  };
+});
 
 describe('Admin Coupon & Price Band Discount System', () => {
   // Helper validation logic mirroring CouponContext
@@ -130,5 +148,43 @@ describe('Admin Coupon & Price Band Discount System', () => {
     const grandTotal = subtotal - kisanVal.discountAmount + deliveryFee + handlingFee;
     expect(grandTotal).toBe(1200 - 180 + 0 + 4);
     expect(grandTotal).toBe(1024);
+  });
+
+  it('allows creating a coupon with non-50-multiple price bands such as ₹499+ or ₹999+', async () => {
+    mockAddCoupon.mockClear();
+    const mockShowToast = vi.fn();
+
+    render(<AdminCouponManager showToast={mockShowToast} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Create New Coupon/i }));
+
+    const codeInput = screen.getByPlaceholderText(/KISAN25/i);
+    fireEvent.change(codeInput, { target: { value: 'KISAN499' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /₹499\+/i }));
+
+    const minOrderInput = document.querySelector('input[name="minOrderValue"]');
+    expect(minOrderInput).toBeInTheDocument();
+    expect(minOrderInput).toHaveAttribute('step', '1');
+    expect(minOrderInput.value).toBe('499');
+    expect(minOrderInput.checkValidity()).toBe(true);
+
+    // Custom non-50-multiple integer value should also pass HTML5 constraint validation
+    fireEvent.change(minOrderInput, { target: { value: '375' } });
+    expect(minOrderInput.checkValidity()).toBe(true);
+
+    // Reset back to 499 preset and submit
+    fireEvent.click(screen.getByRole('button', { name: /₹499\+/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save & Publish Coupon/i }));
+
+    await waitFor(() => {
+      expect(mockAddCoupon).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: 'KISAN499',
+          discountPercentage: 15,
+          minOrderValue: 499,
+        })
+      );
+    });
   });
 });

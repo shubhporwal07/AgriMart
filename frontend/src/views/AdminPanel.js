@@ -30,7 +30,7 @@ import Toast from '../components/Toast';
 import { TableSkeleton } from '../components/SkeletonLoader';
 import { useProducts } from '../contexts/ProductContext';
 import { db, realtimeDb } from '../config/firebase';
-import { ref as rtdbRef, get, update, remove } from 'firebase/database';
+import { ref as rtdbRef, get, onValue, update, remove } from 'firebase/database';
 import { collection, getDocs } from 'firebase/firestore';
 
 const INR = '\u20B9';
@@ -211,10 +211,11 @@ export default function AdminPanel({ onLogout }) {
   }, []);
 
   useEffect(() => {
-    const fetchSubscribers = async () => {
-      setSubscribersLoading(true);
-      try {
-        const snapshot = await get(rtdbRef(realtimeDb, 'subscribers'));
+    setSubscribersLoading(true);
+    const subscribersRef = rtdbRef(realtimeDb, 'subscribers');
+    const unsubscribe = onValue(
+      subscribersRef,
+      (snapshot) => {
         if (snapshot.exists()) {
           const data = snapshot.val();
           const subscribersList = Object.keys(data).map(key => ({
@@ -226,14 +227,16 @@ export default function AdminPanel({ onLogout }) {
         } else {
           setSubscribers([]);
         }
-      } catch (err) {
+        setSubscribersLoading(false);
+      },
+      (err) => {
         console.error('Failed to fetch subscribers:', err);
         showToast('Failed to fetch subscribers', 'error');
-      } finally {
         setSubscribersLoading(false);
       }
-    };
-    fetchSubscribers();
+    );
+
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -295,6 +298,10 @@ export default function AdminPanel({ onLogout }) {
     if (!deleteTarget) return;
     try {
       await deleteProduct(deleteTarget.id);
+      if (editingProduct?.id === deleteTarget.id) {
+        setShowAddProduct(false);
+        setEditingProduct(null);
+      }
       showToast('Product deleted successfully!', 'success');
       setDeleteTarget(null);
     } catch (err) {
@@ -642,7 +649,10 @@ export default function AdminPanel({ onLogout }) {
                     )}
                     <button
                       type="button"
-                      onClick={() => handleToggleStock(product)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleStock(product);
+                      }}
                       className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold ${
                         product.inStock !== false
                           ? 'bg-emerald-100 text-emerald-700'
@@ -659,10 +669,26 @@ export default function AdminPanel({ onLogout }) {
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <p className={`text-sm font-bold ${product.inStock !== false ? 'text-amber-700' : 'text-stone-500'}`}>{formatMoney(product.price)}</p>
                       <div className="flex items-center gap-2">
-                        <button onClick={() => handleEditProduct(product)} className="rounded-md border border-amber-100 bg-amber-50 p-2 text-amber-700 hover:bg-amber-100" title="Edit product">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditProduct(product);
+                          }}
+                          className="rounded-md border border-amber-100 bg-amber-50 p-2 text-amber-700 hover:bg-amber-100"
+                          title="Edit product"
+                        >
                           <Edit size={15} />
                         </button>
-                        <button onClick={() => handleDeleteProduct(product.id, product.name)} className="rounded-md border border-red-100 bg-red-50 p-2 text-red-500 hover:bg-red-100" title="Delete product">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteProduct(product.id, product.name);
+                          }}
+                          className="rounded-md border border-red-100 bg-red-50 p-2 text-red-500 hover:bg-red-100"
+                          title="Delete product"
+                        >
                           <Trash2 size={15} />
                         </button>
                       </div>

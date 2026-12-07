@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { get, onValue, push, ref as rtdbRef, remove, set, update } from 'firebase/database';
 import { realtimeDb } from '../config/firebase';
 import { DEFAULT_GROCERY_PRODUCTS } from '../data/defaultProducts';
@@ -477,8 +477,41 @@ export function ProductProvider({ children }) {
     ],
   };
 
+  const parseShowcaseList = (raw, max) => {
+    if (Array.isArray(raw)) return raw.filter(Boolean).slice(0, max);
+    if (raw && typeof raw === 'object') return Object.values(raw).filter(Boolean).slice(0, max);
+    return [];
+  };
+
   // Start with default canonical home showcase so Server and Client hydration match 100%
   const [homeShowcase, setHomeShowcase] = useState(DEFAULT_HOME_SHOWCASE);
+  const homeShowcaseRef = useRef(DEFAULT_HOME_SHOWCASE);
+
+  const commitHomeShowcase = useCallback((nextShowcase) => {
+    const cleanShowcase = {
+      heroDeals: Array.isArray(nextShowcase?.heroDeals) ? nextShowcase.heroDeals.slice(0, HOME_SHOWCASE_LIMITS.heroDeals) : [],
+      flashDeals: Array.isArray(nextShowcase?.flashDeals) ? nextShowcase.flashDeals.slice(0, HOME_SHOWCASE_LIMITS.flashDeals) : [],
+    };
+    homeShowcaseRef.current = cleanShowcase;
+    setHomeShowcase(cleanShowcase);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('agrimart_home_showcase_v1', JSON.stringify(cleanShowcase));
+    }
+    return cleanShowcase;
+  }, []);
+
+  const syncHomeShowcaseToRtdb = async (cleanShowcase) => {
+    try {
+      const showcaseRef = rtdbRef(realtimeDb, 'site_settings/home_showcase');
+      // Include updatedAt so RTDB preserves the node even when heroDeals and flashDeals are both empty []
+      await set(showcaseRef, {
+        ...cleanShowcase,
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.warn('Realtime Database home showcase sync warning:', err.message);
+    }
+  };
 
   // Hydrate local home showcase after mount
   useEffect(() => {
@@ -488,16 +521,17 @@ export function ProductProvider({ children }) {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed && typeof parsed === 'object') {
-          setHomeShowcase((prev) => ({
-            heroDeals: Array.isArray(parsed.heroDeals) ? parsed.heroDeals.slice(0, 2) : prev.heroDeals,
-            flashDeals: Array.isArray(parsed.flashDeals) ? parsed.flashDeals.slice(0, 6) : prev.flashDeals,
-          }));
+          const prev = homeShowcaseRef.current;
+          commitHomeShowcase({
+            heroDeals: Array.isArray(parsed.heroDeals) ? parsed.heroDeals : prev.heroDeals,
+            flashDeals: Array.isArray(parsed.flashDeals) ? parsed.flashDeals : prev.flashDeals,
+          });
         }
       }
     } catch (err) {
       console.warn('Error reading local home showcase:', err);
     }
-  }, []);
+  }, [commitHomeShowcase]);
 
   // Subscribe to site_settings/home_showcase in Firebase RTDB
   useEffect(() => {
@@ -507,14 +541,11 @@ export function ProductProvider({ children }) {
         if (snapshot.exists()) {
           const val = snapshot.val();
           if (val && typeof val === 'object') {
-            const updated = {
-              heroDeals: Array.isArray(val.heroDeals) ? val.heroDeals.slice(0, 2) : DEFAULT_HOME_SHOWCASE.heroDeals,
-              flashDeals: Array.isArray(val.flashDeals) ? val.flashDeals.slice(0, 6) : DEFAULT_HOME_SHOWCASE.flashDeals,
-            };
-            setHomeShowcase(updated);
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('agrimart_home_showcase_v1', JSON.stringify(updated));
-            }
+            // Note: RTDB deletes empty arrays [], so a missing key inside an existing node means [] (not default!)
+            commitHomeShowcase({
+              heroDeals: parseShowcaseList(val.heroDeals, HOME_SHOWCASE_LIMITS.heroDeals),
+              flashDeals: parseShowcaseList(val.flashDeals, HOME_SHOWCASE_LIMITS.flashDeals),
+            });
           }
         }
       });
@@ -522,15 +553,16 @@ export function ProductProvider({ children }) {
     } catch (err) {
       console.warn('Home showcase RTDB error:', err);
     }
-  }, []);
+  }, [commitHomeShowcase]);
 
   const addToHomeShowcase = async (section, productId) => {
     const validSections = ['heroDeals', 'flashDeals'];
     if (!validSections.includes(section)) {
       throw new Error(`Invalid section "${section}". Must be "heroDeals" or "flashDeals".`);
     }
+    const latestShowcase = homeShowcaseRef.current;
     const limit = HOME_SHOWCASE_LIMITS[section] || 2;
-    const currentList = Array.isArray(homeShowcase[section]) ? homeShowcase[section] : [];
+    const currentList = Array.isArray(latestShowcase[section]) ? latestShowcase[section] : [];
 
     if (currentList.includes(productId)) {
       throw new Error('This product is already featured in this home screen section.');
@@ -541,48 +573,45 @@ export function ProductProvider({ children }) {
       throw new Error(`Limit reached! The ${sectionName} section cannot exceed ${limit} products. Please remove an existing item first to make room.`);
     }
 
-    const nextList = [...currentList, productId];
-    const nextShowcase = {
-      ...homeShowcase,
-      [section]: nextList,
-    };
+    const nextShowcase = commitHomeShowcase({
+      ...latestShowcase,
+      [section]: [...currentList, productId],
+    });
 
-    setHomeShowcase(nextShowcase);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('agrimart_home_showcase_v1', JSON.stringify(nextShowcase));
-    }
-
-    try {
-      const showcaseRef = rtdbRef(realtimeDb, 'site_settings/home_showcase');
-      await set(showcaseRef, nextShowcase);
-    } catch (err) {
-      console.warn('Realtime Database home showcase sync warning:', err.message);
-    }
-
+    await syncHomeShowcaseToRtdb(nextShowcase);
     return { success: true };
   };
 
   const removeFromHomeShowcase = async (section, productId) => {
-    const currentList = Array.isArray(homeShowcase[section]) ? homeShowcase[section] : [];
+    const validSections = ['heroDeals', 'flashDeals'];
+    if (!validSections.includes(section)) {
+      throw new Error(`Invalid section "${section}". Must be "heroDeals" or "flashDeals".`);
+    }
+    const latestShowcase = homeShowcaseRef.current;
+    const currentList = Array.isArray(latestShowcase[section]) ? latestShowcase[section] : [];
     const nextList = currentList.filter((id) => id !== productId);
 
-    const nextShowcase = {
-      ...homeShowcase,
+    const nextShowcase = commitHomeShowcase({
+      ...latestShowcase,
       [section]: nextList,
-    };
+    });
 
-    setHomeShowcase(nextShowcase);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('agrimart_home_showcase_v1', JSON.stringify(nextShowcase));
+    await syncHomeShowcaseToRtdb(nextShowcase);
+    return { success: true };
+  };
+
+  const clearHomeShowcaseSection = async (section) => {
+    const validSections = ['heroDeals', 'flashDeals'];
+    if (!validSections.includes(section)) {
+      throw new Error(`Invalid section "${section}". Must be "heroDeals" or "flashDeals".`);
     }
+    const latestShowcase = homeShowcaseRef.current;
+    const nextShowcase = commitHomeShowcase({
+      ...latestShowcase,
+      [section]: [],
+    });
 
-    try {
-      const showcaseRef = rtdbRef(realtimeDb, 'site_settings/home_showcase');
-      await set(showcaseRef, nextShowcase);
-    } catch (err) {
-      console.warn('Realtime Database home showcase sync warning:', err.message);
-    }
-
+    await syncHomeShowcaseToRtdb(nextShowcase);
     return { success: true };
   };
 
@@ -591,8 +620,9 @@ export function ProductProvider({ children }) {
       throw new Error('Invalid home showcase configuration.');
     }
 
-    const hero = Array.isArray(newConfig.heroDeals) ? newConfig.heroDeals : homeShowcase.heroDeals;
-    const flash = Array.isArray(newConfig.flashDeals) ? newConfig.flashDeals : homeShowcase.flashDeals;
+    const latestShowcase = homeShowcaseRef.current;
+    const hero = Array.isArray(newConfig.heroDeals) ? newConfig.heroDeals : latestShowcase.heroDeals;
+    const flash = Array.isArray(newConfig.flashDeals) ? newConfig.flashDeals : latestShowcase.flashDeals;
 
     if (hero.length > HOME_SHOWCASE_LIMITS.heroDeals) {
       throw new Error(`Hero Deals section limit exceeded! Maximum ${HOME_SHOWCASE_LIMITS.heroDeals} items allowed.`);
@@ -601,20 +631,8 @@ export function ProductProvider({ children }) {
       throw new Error(`Flash Deals section limit exceeded! Maximum ${HOME_SHOWCASE_LIMITS.flashDeals} items allowed.`);
     }
 
-    const nextShowcase = { heroDeals: hero, flashDeals: flash };
-    setHomeShowcase(nextShowcase);
-
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('agrimart_home_showcase_v1', JSON.stringify(nextShowcase));
-    }
-
-    try {
-      const showcaseRef = rtdbRef(realtimeDb, 'site_settings/home_showcase');
-      await set(showcaseRef, nextShowcase);
-    } catch (err) {
-      console.warn('Realtime Database home showcase sync warning:', err.message);
-    }
-
+    const nextShowcase = commitHomeShowcase({ heroDeals: hero, flashDeals: flash });
+    await syncHomeShowcaseToRtdb(nextShowcase);
     return { success: true };
   };
 
@@ -1195,6 +1213,7 @@ export function ProductProvider({ children }) {
     homeLimits: HOME_SHOWCASE_LIMITS,
     addToHomeShowcase,
     removeFromHomeShowcase,
+    clearHomeShowcaseSection,
     updateHomeShowcase,
   };
 

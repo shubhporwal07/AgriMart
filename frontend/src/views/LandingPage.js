@@ -94,28 +94,29 @@ export default function LandingPage() {
     { name: 'Soil Health Kits', icon: 'biotech', count: 'Testing & pH Kits', slug: 'soil-kits', bg: 'bg-[#EBF3FF]', text: 'text-[#142B4A]' },
   ];
 
-  // Dynamic Hero Deal Products (strictly 2 slots configured by admin via Home Showcase Manager)
+  // Dynamic Hero Deal Products (up to 2 slots configured by admin via Home Showcase Manager)
   // Note: Before client hydration completes, always use canonical defaults so server-rendered HTML and client initial DOM match 100%
   const heroDealProducts = useMemo(() => {
     const defaultIds = ['agri-kisan-starter-kit', 'agri-soil-booster-combo'];
-    const ids = (mounted && homeShowcase?.heroDeals) || defaultIds;
-    const matched = ids.map((id) => products.find((p) => p.id === id)).filter(Boolean);
-    if (matched.length >= 2) return matched.slice(0, 2);
-    // Fallback if some product not found
-    const fallbackKits = products.filter(
-      (p) => p.id === 'agri-kisan-starter-kit' || p.id === 'agri-soil-booster-combo'
-    );
-    const combined = [...matched, ...fallbackKits.filter((f) => !matched.some((m) => m.id === f.id)), ...products];
-    return combined.slice(0, 2);
+    const ids = mounted
+      ? (Array.isArray(homeShowcase?.heroDeals) ? homeShowcase.heroDeals : [])
+      : defaultIds;
+    return ids
+      .map((id) => products.find((p) => p.id === id))
+      .filter(Boolean)
+      .slice(0, 2);
   }, [mounted, homeShowcase?.heroDeals, products]);
 
-  // Flash deals products (curated by admin or first 6 items)
+  // Flash deals products (strictly follows admin curation once mounted, up to 6 items)
   const flashProducts = useMemo(() => {
-    if (mounted && Array.isArray(homeShowcase?.flashDeals) && homeShowcase.flashDeals.length > 0) {
-      const matched = homeShowcase.flashDeals.map((id) => products.find((p) => p.id === id)).filter(Boolean);
-      if (matched.length > 0) return matched.slice(0, 6);
+    if (!mounted) {
+      return products.slice(0, 6);
     }
-    return products.slice(0, 6);
+    const ids = Array.isArray(homeShowcase?.flashDeals) ? homeShowcase.flashDeals : [];
+    return ids
+      .map((id) => products.find((p) => p.id === id))
+      .filter(Boolean)
+      .slice(0, 6);
   }, [mounted, homeShowcase?.flashDeals, products]);
 
   // Soil Nutrition Corner products (organic and soil items)
@@ -134,8 +135,8 @@ export default function LandingPage() {
         {/* SECTION 1: HERO SHOWCASE */}
         <section className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 w-full overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-            {/* Left Hero Banner (8 Cols) */}
-            <div className="lg:col-span-8 relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#081526] via-[#0B1B30] to-[#132A4A] shadow-xl flex flex-col justify-between p-4 sm:p-10 text-white min-h-[420px] sm:min-h-[460px] isolate">
+            {/* Left Hero Banner (expands to 12 cols when no Hero Deal cards are configured) */}
+            <div className={`${heroDealProducts.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12'} relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#081526] via-[#0B1B30] to-[#132A4A] shadow-xl flex flex-col justify-between p-4 sm:p-10 text-white min-h-[420px] sm:min-h-[460px] isolate`}>
               {/* Background Ambient Image with Gradient Scrim */}
               <div
                 className="absolute inset-0 bg-cover bg-center mix-blend-overlay opacity-30 transform hover:scale-105 transition-transform duration-700 ease-out"
@@ -217,9 +218,10 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Promotional Deal Cards (2 Configurable Slots Managed in Admin Panel) */}
-            <div className="lg:col-span-4 flex flex-col justify-between gap-4">
-              {heroDealProducts.slice(0, 2).map((item, index) => {
+            {/* Right Promotional Deal Cards (Up to 2 Configurable Slots Managed in Admin Panel) */}
+            {heroDealProducts.length > 0 && (
+              <div className="lg:col-span-4 flex flex-col justify-between gap-4">
+                {heroDealProducts.slice(0, 2).map((item, index) => {
                 const isFirst = index === 0;
                 const badgeText = item.dietaryTags?.[0] || (isFirst ? '30% SEASON DISCOUNT' : 'SAVE ₹220');
                 const subTag = item.dietaryTags?.[1] || (isFirst ? 'High Demand' : '100% Organic');
@@ -347,8 +349,9 @@ export default function LandingPage() {
                     </div>
                   </div>
                 );
-              })}
-            </div>
+                })}
+              </div>
+            )}
           </div>
         </section>
 
@@ -408,6 +411,7 @@ export default function LandingPage() {
         </motion.section>
 
         {/* SECTION 3: TODAY'S KISAN SOWING DEALS */}
+        {flashProducts.length > 0 && (
         <motion.section {...sectionRevealProps} id="flash-deals" className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 w-full overflow-hidden">
           {/* Header with Countdown */}
           <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-[#CBD5E1]/40">
@@ -482,6 +486,7 @@ export default function LandingPage() {
             ))}
           </div>
         </motion.section>
+        )}
 
         {/* SECTION 4: CURATED SOIL NUTRITION CORNER */}
         <motion.section {...sectionRevealProps} className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 w-full overflow-hidden">

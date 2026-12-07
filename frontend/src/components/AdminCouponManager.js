@@ -75,7 +75,7 @@ export default function AdminCouponManager({ showToast }) {
         throw new Error('Discount percentage must be between 1% and 90%');
       }
       const minOrder = Number(formData.minOrderValue);
-      if (isNaN(minOrder) || minOrder < 0) {
+      if (formData.minOrderValue === '' || isNaN(minOrder) || minOrder < 0) {
         throw new Error('Please enter a valid price band (minimum order value in ₹)');
       }
 
@@ -471,7 +471,7 @@ export default function AdminCouponManager({ showToast }) {
                       type="number"
                       name="minOrderValue"
                       min="0"
-                      step="50"
+                      step="1"
                       value={formData.minOrderValue}
                       onChange={handleInputChange}
                       placeholder="1000"

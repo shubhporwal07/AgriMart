@@ -27,6 +27,7 @@ export default function AdminHomeShowcaseManager({ showToast }) {
     homeLimits,
     addToHomeShowcase,
     removeFromHomeShowcase,
+    clearHomeShowcaseSection,
   } = useProducts();
 
   const [activeSection, setActiveSection] = useState('heroDeals'); // 'heroDeals' | 'flashDeals'
@@ -34,6 +35,7 @@ export default function AdminHomeShowcaseManager({ showToast }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [rejectionModal, setRejectionModal] = useState(null); // { title, message }
   const [itemToRemove, setItemToRemove] = useState(null); // { section, product }
+  const [sectionToClear, setSectionToClear] = useState(null); // 'heroDeals' | 'flashDeals' | null
 
   const heroLimit = homeLimits?.heroDeals || 2;
   const flashLimit = homeLimits?.flashDeals || 6;
@@ -107,6 +109,23 @@ export default function AdminHomeShowcaseManager({ showToast }) {
       await removeFromHomeShowcase(section, product.id);
       if (showToast) {
         showToast(`"${product.name}" removed from Home Screen showcase`, 'success');
+      }
+    } catch (err) {
+      if (showToast) showToast(err.message, 'error');
+    }
+  };
+
+  const handleConfirmClearAll = async () => {
+    if (!sectionToClear) return;
+    const targetSection = sectionToClear;
+    setSectionToClear(null);
+
+    try {
+      await clearHomeShowcaseSection(targetSection);
+      const sectionLabel =
+        targetSection === 'heroDeals' ? 'Hero Promotional Deals' : "Today's Sowing Flash Deals";
+      if (showToast) {
+        showToast(`All products removed from ${sectionLabel}`, 'success');
       }
     } catch (err) {
       if (showToast) showToast(err.message, 'error');
@@ -219,7 +238,7 @@ export default function AdminHomeShowcaseManager({ showToast }) {
 
       {/* Main Grid: Currently Featured Products */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <span>Currently Showing on Home Screen</span>
             <span className="text-xs font-normal text-stone-500">
@@ -227,9 +246,21 @@ export default function AdminHomeShowcaseManager({ showToast }) {
             </span>
           </h3>
 
-          <span className="text-xs text-stone-500 italic">
-            Clicking these cards on the storefront opens the product details modal
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-xs text-stone-500 italic">
+              Clicking these cards on the storefront opens the product details modal
+            </span>
+            {sectionProducts.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setSectionToClear(activeSection)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
+              >
+                <Trash2 size={13} />
+                <span>Remove All ({sectionProducts.length})</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {sectionProducts.length === 0 ? (
@@ -467,6 +498,20 @@ export default function AdminHomeShowcaseManager({ showToast }) {
         isDangerous={false}
         onConfirm={handleConfirmRemove}
         onCancel={() => setItemToRemove(null)}
+      />
+
+      {/* CONFIRMATION CLEAR ALL DIALOG */}
+      <ConfirmDialog
+        isOpen={!!sectionToClear}
+        title="Remove All Featured Products?"
+        message={`Are you sure you want to remove all ${sectionProducts.length} products from ${
+          sectionToClear === 'heroDeals' ? 'Hero Promotional Deals' : "Today's Sowing Flash Deals"
+        }? They will no longer appear on the Home Screen until you add new ones.`}
+        confirmText={`Yes, Remove All (${sectionProducts.length})`}
+        cancelText="Keep Products"
+        isDangerous={true}
+        onConfirm={handleConfirmClearAll}
+        onCancel={() => setSectionToClear(null)}
       />
     </div>
   );

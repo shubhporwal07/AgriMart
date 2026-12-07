@@ -2,7 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, X, Check, Megaphone, Calendar, Sprout } from 'lucide-react';
+import { X, Megaphone } from 'lucide-react';
 import { ref as rtdbRef, onValue, set, get } from 'firebase/database';
 import { realtimeDb } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -217,7 +217,7 @@ export default function AnnouncementPopup({ userId: propUserId, onDismiss }) {
           initial="initial"
           animate="animate"
           exit="exit"
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 overflow-y-auto no-scrollbar"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-scrollbar"
           onClick={handleDismiss}
           role="dialog"
           aria-modal="true"
@@ -230,21 +230,21 @@ export default function AnnouncementPopup({ userId: propUserId, onDismiss }) {
             animate="animate"
             exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="relative bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-amber-200/60 my-auto"
+            className="relative bg-white rounded-2xl shadow-2xl w-full max-w-[94vw] sm:max-w-xl max-h-[90dvh] flex flex-col overflow-hidden border border-[#E5DFD3] my-auto"
           >
-            {/* Top Decorative Header Accent */}
-            <div className="bg-gradient-to-r from-[#0B1B30] via-[#142B4A] to-[#0B1B30] text-white px-5 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-[#FF9F43] text-[#0B1B30] flex items-center justify-center font-extrabold shadow-sm shrink-0">
-                  <Megaphone className="w-5 h-5 text-[#0B1B30]" />
+            {/* Header matching FeedbackWidget / AgriMart cream & ink theme */}
+            <div className="bg-[#FAF5EB] border-b border-[#E5DFD3] px-5 py-4 sm:px-7 sm:py-5 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B1B30] text-[#FF9F43] flex items-center justify-center shrink-0">
+                  <Megaphone className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1 bg-white/10 px-2 py-0.5 rounded-full text-[10px] font-bold text-[#FF9F43] uppercase tracking-wider mb-0.5">
-                    <Sprout className="w-3 h-3 text-[#FF9F43] shrink-0" /> {isHindi ? 'एग्रीमार्ट किसान केंद्र सूचना' : 'AgriMart Kisan Hub Notice'}
-                  </div>
-                  <h2 id="announcement-title" className="font-headline font-extrabold text-base text-white leading-tight truncate">
+                  <h2 id="announcement-title" className="font-headline font-extrabold text-base sm:text-xl text-[#0B1B30] leading-tight truncate">
                     {isHindi ? 'आधिकारिक घोषणा' : 'Official Announcement'}
                   </h2>
+                  <p className="text-xs sm:text-sm text-[#5A6B82] mt-0.5 truncate">
+                    {isHindi ? 'एग्रीमार्ट किसान केंद्र' : 'AgriMart Kisan Hub'}
+                  </p>
                 </div>
               </div>
 
@@ -252,50 +252,40 @@ export default function AnnouncementPopup({ userId: propUserId, onDismiss }) {
                 type="button"
                 whileTap={iconTap}
                 onClick={handleDismiss}
-                className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                className="p-2 rounded-lg text-[#5A6B82] hover:text-[#0B1B30] hover:bg-[#E5DFD3]/50 transition-colors shrink-0"
                 aria-label="Close Announcement"
               >
                 <X className="w-5 h-5" />
               </motion.button>
             </div>
 
-            {/* Announcement Content Body */}
-            <div className="p-5 sm:p-6 space-y-4">
-              <div className="bg-gradient-to-br from-[#FFF9F0] via-[#FFF5E6] to-[#FFEDD5]/60 border border-amber-200/80 rounded-2xl p-4 sm:p-5 relative">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 text-[#E27B12] flex items-center justify-center shrink-0 mt-0.5">
-                    <Bell className="w-4 h-4 text-[#A74E00]" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line break-words">
-                      {announcement.message}
-                    </p>
-                  </div>
-                </div>
-
-                {formattedDate && (
-                  <div className="mt-3 pt-2.5 border-t border-amber-200/50 flex items-center justify-between text-[11px] text-[#5A6B82]">
-                    <span className="flex items-center gap-1 font-medium">
-                      <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                      <span>{formattedDate}</span>
-                    </span>
-                    <span className="font-bold text-[#142B4A] bg-white/80 px-2 py-0.5 rounded-md border border-amber-200/40">
-                      {announcement.type === 'once' ? (isHindi ? 'महत्वपूर्ण सूचना' : 'Important Notice') : (isHindi ? 'मौसमी कृषि सलाह' : 'Seasonal Advisory')}
-                    </span>
-                  </div>
-                )}
+            {/* Clean message block & grounded footer */}
+            <div className="p-5 sm:p-7 bg-white space-y-5 sm:space-y-6 overflow-y-auto">
+              <div className="border-l-4 border-[#E27B12] bg-[#FAF5EB]/70 rounded-r-xl px-4 py-4 sm:px-5 sm:py-5 min-h-[88px] sm:min-h-[112px] flex items-center">
+                <p className="text-sm sm:text-base font-medium text-[#191C1E] leading-relaxed whitespace-pre-line break-words w-full">
+                  {announcement.message}
+                </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                <span className="text-xs sm:text-sm font-medium text-[#5A6B82] text-center sm:text-left">
+                  {announcement.type === 'once'
+                    ? isHindi
+                      ? 'महत्वपूर्ण सूचना'
+                      : 'Important Notice'
+                    : isHindi
+                    ? 'मौसमी कृषि सलाह'
+                    : 'Seasonal Advisory'}
+                  {formattedDate ? ` • ${formattedDate}` : ''}
+                </span>
+
                 <motion.button
                   type="button"
                   whileTap={buttonTap}
                   onClick={handleDismiss}
-                  className="w-full sm:w-auto px-6 py-2.5 bg-[#0B1B30] hover:bg-[#152B48] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-3 sm:py-2.5 bg-[#142B4A] hover:bg-[#0B1B30] text-white rounded-xl font-bold text-sm transition-colors shadow-sm"
                 >
-                  <Check className="w-4 h-4 text-[#FF9F43]" />
-                  <span>{isHindi ? 'स्वीकार करें और बंद करें' : 'Acknowledge & Dismiss'}</span>
+                  {isHindi ? 'स्वीकार करें और बंद करें' : 'Acknowledge & Dismiss'}
                 </motion.button>
               </div>
             </div>

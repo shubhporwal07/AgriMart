@@ -1,6 +1,6 @@
 'use client';
 import { useEffect } from 'react';
-import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
+import { X, Check, AlertCircle, Info } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toastVariants, iconTap } from '../utils/motion';
 
@@ -13,62 +13,55 @@ export default function Toast({ message, type = 'error', show = true, onClose })
 
   if (!show || !message) return null;
 
-  const styles = {
+  const tones = {
     error: {
-      bg: 'bg-white',
-      border: 'border-red-100',
-      icon: 'text-red-500',
-      accent: 'bg-red-500',
-      shadow: 'shadow-[0_8px_30px_rgb(239,68,68,0.12)]'
+      border: 'border-rose-500/35',
+      badge: 'bg-rose-500 text-white',
     },
     success: {
-      bg: 'bg-white',
-      border: 'border-emerald-100',
-      icon: 'text-emerald-500',
-      accent: 'bg-emerald-500',
-      shadow: 'shadow-[0_8px_30px_rgb(16,185,129,0.12)]'
+      border: 'border-white/10',
+      badge: 'bg-emerald-500 text-white',
     },
     info: {
-      bg: 'bg-white',
-      border: 'border-slate-100',
-      icon: 'text-slate-500',
-      accent: 'bg-slate-900',
-      shadow: 'shadow-[0_8px_30px_rgb(15,23,42,0.1)]'
-    }
+      border: 'border-white/10',
+      badge: 'bg-[#FF9F43] text-[#0B1B30]',
+    },
   };
 
-  const style = styles[type] || styles.info;
+  const tone = tones[type] || tones.info;
 
   return (
-    <motion.div
-      variants={toastVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      role="status"
-      aria-live="polite"
-      className={`fixed bottom-6 right-6 z-[100] w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-xl border ${style.border} ${style.bg} ${style.shadow}`}
-    >
-      <div className={`h-1 w-full ${style.accent}`} />
-      <div className="flex items-center gap-4 p-4">
-        <div className={`flex-shrink-0 ${style.icon}`}>
-          {type === 'success' && <CheckCircle className="h-5 w-5" />}
-          {type === 'error' && <AlertCircle className="h-5 w-5" />}
-          {type === 'info' && <Info className="h-5 w-5" />}
-        </div>
+    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-[100] flex justify-center sm:justify-end pointer-events-none">
+      <motion.div
+        variants={toastVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        role="status"
+        aria-live="polite"
+        className={`pointer-events-auto flex items-center gap-3 w-full sm:w-auto sm:min-w-[280px] sm:max-w-md rounded-xl border ${tone.border} bg-[#0B1B30] px-4 py-3 text-white shadow-[0_12px_32px_-4px_rgba(11,27,48,0.28),0_4px_12px_-2px_rgba(11,27,48,0.16)]`}
+      >
+        <span
+          aria-hidden="true"
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${tone.badge}`}
+        >
+          {type === 'success' && <Check className="h-3.5 w-3.5" strokeWidth={2.75} />}
+          {type === 'error' && <AlertCircle className="h-3.5 w-3.5" strokeWidth={2.5} />}
+          {type !== 'success' && type !== 'error' && <Info className="h-3.5 w-3.5" strokeWidth={2.5} />}
+        </span>
 
-        <p className="flex-1 text-sm font-medium text-slate-800">{message}</p>
+        <p className="flex-1 text-[13px] font-medium leading-snug text-slate-100">{message}</p>
 
         <motion.button
           type="button"
           whileTap={iconTap}
           onClick={onClose}
-          className="flex-shrink-0 rounded-lg p-1 text-slate-400 transition-colors duration-150 hover:bg-slate-50 hover:text-slate-600"
+          className="shrink-0 rounded-md p-1 text-slate-400 transition-colors duration-150 hover:bg-white/10 hover:text-white"
           aria-label="Close notification"
         >
           <X className="h-4 w-4" />
         </motion.button>
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
