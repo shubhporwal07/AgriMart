@@ -337,14 +337,27 @@ export default function LandingPage() {
                       </motion.button>
                       <button
                         type="button"
+                        disabled={item.inStock === false}
                         onClick={(e) => {
                           e.stopPropagation();
-                          addToCart(item, 1);
+                          if (item.inStock !== false) addToCart(item, 1);
                         }}
-                        className={`h-11 flex-1 ${isFirst ? 'bg-[#142B4A] hover:bg-[#1B385D] text-white' : 'bg-white hover:bg-[#142B4A] hover:text-white text-[#142B4A] border border-[#142B4A]/30'} text-xs rounded-xl font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm`}
+                        className={`h-11 flex-1 ${
+                          item.inStock === false
+                            ? 'bg-slate-100 text-rose-600 border border-rose-200 cursor-not-allowed'
+                            : isFirst
+                            ? 'bg-[#142B4A] hover:bg-[#1B385D] text-white'
+                            : 'bg-white hover:bg-[#142B4A] hover:text-white text-[#142B4A] border border-[#142B4A]/30'
+                        } text-xs rounded-xl font-bold transition-colors flex items-center justify-center gap-1.5 shadow-sm`}
                       >
-                        <span className="material-symbols-outlined text-[17px]">add_shopping_cart</span>
-                        <span>{isHindi ? (isFirst ? 'त्वरित किट ऑर्डर' : 'त्वरित कॉम्बो ऑर्डर') : `Quick Order ${isFirst ? 'Kit' : 'Combo'}`}</span>
+                        {item.inStock === false ? (
+                          <span>{isHindi ? 'स्टॉक समाप्त' : 'Out of Stock'}</span>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[17px]">add_shopping_cart</span>
+                            <span>{isHindi ? (isFirst ? 'त्वरित किट ऑर्डर' : 'त्वरित कॉम्बो ऑर्डर') : `Quick Order ${isFirst ? 'Kit' : 'Combo'}`}</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>

@@ -219,7 +219,7 @@ export default function ProductCard({
         {isSoldOut && (
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center">
             <span className="bg-white text-rose-600 font-extrabold text-[10px] sm:text-xs px-2 sm:px-3 py-1 rounded-md uppercase tracking-wider shadow-lg">
-              Sold Out
+              {isHindi ? 'स्टॉक समाप्त' : 'Out of Stock'}
             </span>
           </div>
         )}
@@ -286,9 +286,9 @@ export default function ProductCard({
           {isSoldOut ? (
             <span
               key="soldout"
-              className="text-[9px] sm:text-[11px] font-bold text-slate-400 bg-slate-100 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg cursor-not-allowed shrink-0"
+              className="text-[9px] sm:text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg cursor-not-allowed shrink-0"
             >
-              {isHindi ? 'समाप्त' : 'OUT'}
+              {isHindi ? 'स्टॉक समाप्त' : 'Out of Stock'}
             </span>
           ) : justAdded ? (
             <motion.span

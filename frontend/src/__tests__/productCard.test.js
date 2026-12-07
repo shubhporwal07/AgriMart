@@ -72,4 +72,15 @@ describe('ProductCard Component', () => {
     expect(screen.getByText('No reviews')).toBeInTheDocument();
     expect(screen.queryByText('5.0')).toBeNull();
   });
+
+  it('displays Out of Stock overlay and disables Add to Cart when inStock is false', () => {
+    const outOfStockProduct = {
+      ...sampleProduct,
+      inStock: false,
+    };
+    render(<ProductCard product={outOfStockProduct} onViewDetails={vi.fn()} />);
+
+    expect(screen.getAllByText('Out of Stock').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByRole('button', { name: /Add to Cart/i })).not.toBeInTheDocument();
+  });
 });

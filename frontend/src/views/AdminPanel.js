@@ -124,6 +124,7 @@ export default function AdminPanel({ onLogout }) {
   const [customersLoading, setCustomersLoading] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const [editingProduct, setEditingProduct] = useState(null);
+  const [togglingStockId, setTogglingStockId] = useState(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [productPage, setProductPage] = useState(1);
@@ -343,13 +344,18 @@ export default function AdminPanel({ onLogout }) {
   };
 
   const handleToggleStock = async (product) => {
-    const newStockStatus = product.inStock === undefined ? false : !product.inStock;
+    if (togglingStockId === product.id) return;
+    const isCurrentlyAvailable = product.inStock !== false;
+    const newStockStatus = !isCurrentlyAvailable;
+    setTogglingStockId(product.id);
     try {
       await updateProduct(product.id, { ...product, inStock: newStockStatus });
-      showToast(`Product marked as ${newStockStatus ? 'In Stock' : 'Sold Out'}`, 'success');
+      showToast(`"${product.name}" marked as ${newStockStatus ? 'Available' : 'Out of Stock'}`, 'success');
     } catch (err) {
       console.error('Error toggling stock:', err);
-      showToast('Failed to update stock status', 'error');
+      showToast('Failed to update availability status', 'error');
+    } finally {
+      setTogglingStockId(null);
     }
   };
 
@@ -619,14 +625,18 @@ export default function AdminPanel({ onLogout }) {
             </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
-              {paginatedProducts.map(product => (
+              {paginatedProducts.map(product => {
+                const isAvailable = product.inStock !== false;
+                const isToggling = togglingStockId === product.id;
+
+                return (
                 <article
                   key={product.id}
                   onClick={() => handleEditProduct(product)}
                   className={`cursor-pointer overflow-hidden rounded-lg border shadow-[0_14px_35px_rgba(20,16,10,0.08)] transition-all hover:shadow-[0_24px_45px_rgba(20,16,10,0.12)] ${
-                    product.inStock !== false
+                    isAvailable
                       ? 'border-stone-200 bg-white'
-                      : 'border-stone-300 bg-stone-100 opacity-85 grayscale'
+                      : 'border-stone-300 bg-stone-50'
                   }`}
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-[radial-gradient(circle_at_18%_12%,#fff7e8,transparent_34%),linear-gradient(135deg,#f7ead8,#fffaf2_48%,#ead5b9)]">
@@ -634,41 +644,35 @@ export default function AdminPanel({ onLogout }) {
                       <img
                         src={product.imageData || product.imageUrl}
                         alt={product.name}
-                        className={`h-full w-full object-cover ${product.inStock === false ? 'opacity-55' : ''}`}
+                        className={`h-full w-full object-cover transition ${!isAvailable ? 'opacity-55 grayscale' : ''}`}
                       />
                     ) : (
-                      <div className={`flex h-full w-full items-center justify-center text-[#0B1B30] ${product.inStock === false ? 'opacity-40' : ''}`}>
+                      <div className={`flex h-full w-full items-center justify-center text-[#0B1B30] ${!isAvailable ? 'opacity-40 grayscale' : ''}`}>
                         <ShoppingBag size={54} strokeWidth={1.5} />
                       </div>
                     )}
-                    {product.inStock === false && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-stone-950/20">
-                        <span className="-rotate-12 rounded-md border-2 border-white/90 bg-stone-950/70 px-5 py-2 text-lg font-black uppercase tracking-[0.18em] text-white shadow-lg">
-                          Sold Out
+                    {!isAvailable && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-stone-950/25">
+                        <span className="-rotate-12 rounded-md border-2 border-white/90 bg-stone-950/75 px-4 py-1.5 text-sm font-black uppercase tracking-[0.16em] text-white shadow-lg">
+                          Out of Stock
                         </span>
                       </div>
                     )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleToggleStock(product);
-                      }}
-                      className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold ${
-                        product.inStock !== false
+                    <span
+                      className={`absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-xs ${
+                        isAvailable
                           ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-stone-200 text-stone-600'
+                          : 'bg-rose-100 text-rose-700'
                       }`}
-                      title={product.inStock !== false ? 'In Stock - click to mark as Sold Out' : 'Sold Out - click to mark as In Stock'}
                     >
-                      {product.inStock !== false ? 'In Stock' : 'Sold Out'}
-                    </button>
+                      {isAvailable ? 'Available' : 'Out of Stock'}
+                    </span>
                   </div>
                   <div className="p-4">
-                    <h3 className={`line-clamp-3 min-h-[42px] text-sm font-bold leading-snug ${product.inStock !== false ? 'text-slate-950' : 'text-stone-500'}`}>{product.name}</h3>
+                    <h3 className={`line-clamp-3 min-h-[42px] text-sm font-bold leading-snug ${isAvailable ? 'text-slate-950' : 'text-stone-500'}`}>{product.name}</h3>
                     <p className="mt-1 text-xs text-stone-500">{product.category}</p>
                     <div className="mt-3 flex items-center justify-between gap-3">
-                      <p className={`text-sm font-bold ${product.inStock !== false ? 'text-amber-700' : 'text-stone-500'}`}>{formatMoney(product.price)}</p>
+                      <p className={`text-sm font-bold ${isAvailable ? 'text-amber-700' : 'text-stone-500'}`}>{formatMoney(product.price)}</p>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -694,9 +698,41 @@ export default function AdminPanel({ onLogout }) {
                         </button>
                       </div>
                     </div>
+
+                    {/* Availability Toggle Switch */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-3 pt-3 border-t border-stone-200/70 flex items-center justify-between gap-2"
+                    >
+                      <span className={`text-xs font-semibold ${isAvailable ? 'text-emerald-700' : 'text-rose-600'}`}>
+                        {isAvailable ? 'Available' : 'Out of Stock'}
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isAvailable}
+                        aria-label={`Toggle availability for ${product.name}`}
+                        disabled={isToggling}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleStock(product);
+                        }}
+                        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#142B4A]/30 disabled:opacity-60 ${
+                          isAvailable ? 'bg-emerald-500' : 'bg-stone-300'
+                        }`}
+                        title={isAvailable ? 'Click to mark Out of Stock' : 'Click to mark Available'}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                            isAvailable ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
 

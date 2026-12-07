@@ -63,6 +63,29 @@ const compressImage = (file) => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
+const sanitizeRtdbKey = (key) =>
+  String(key || '')
+    .replace(/\s*\/\s*/g, ' per ')
+    .replace(/[.#$\[\]/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim() || 'field';
+
+const sanitizeForRtdb = (value) => {
+  if (value === undefined || typeof value === 'function') return undefined;
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeForRtdb(item)).filter((item) => item !== undefined);
+  }
+  const cleanObj = {};
+  for (const [k, v] of Object.entries(value)) {
+    const cleanedVal = sanitizeForRtdb(v);
+    if (cleanedVal !== undefined) {
+      cleanObj[sanitizeRtdbKey(k)] = cleanedVal;
+    }
+  }
+  return cleanObj;
+};
+
 const normalizeProductData = (id, data = {}) => {
   const price = typeof data.price === 'number' ? data.price : parseFloat(data.price || 0);
   const mrp = typeof data.mrp === 'number' ? data.mrp : parseFloat(data.mrp || price || 0);
@@ -129,8 +152,8 @@ const normalizeProductData = (id, data = {}) => {
     },
     imageUrl: primaryImage,
     imageDatas: finalImageDatas,
-    createdAt: data.createdAt || new Date().toISOString(),
-    updatedAt: data.updatedAt || new Date().toISOString(),
+    createdAt: data.createdAt || '2025-01-01T00:00:00.000Z',
+    updatedAt: data.updatedAt || data.createdAt || '2025-01-01T00:00:00.000Z',
   };
 };
 
@@ -751,19 +774,35 @@ export function ProductProvider({ children }) {
       (snapshot) => {
         if (!isMounted) return;
         const val = snapshot.val();
+        const localItems = loadLocalProducts();
+        const localMap = new Map(localItems.map((lp) => [lp.id, lp]));
+        const defaults = DEFAULT_GROCERY_PRODUCTS.map((p) => normalizeProductData(p.id, p));
+        const defaultIds = new Set(defaults.map((d) => d.id));
+
         if (val && Object.keys(val).length > 0) {
-          const list = Object.entries(val).map(([id, data]) => normalizeProductData(id, data));
-          const localItems = loadLocalProducts();
-          const localCustom = localItems.filter((lp) => !list.some((dp) => dp.id === lp.id));
-          const combined = [...localCustom, ...list];
+          const rtdbList = Object.entries(val).map(([id, data]) => normalizeProductData(id, data));
+          const rtdbMap = new Map(rtdbList.map((rp) => [rp.id, rp]));
+          const byNewest = (a, b) =>
+            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+
+          // Custom products created by admin (in RTDB or unsynced locally), stably sorted newest-first
+          const customRtdb = rtdbList.filter((rp) => !defaultIds.has(rp.id)).sort(byNewest);
+          const customLocal = localItems
+            .filter((lp) => !defaultIds.has(lp.id) && !rtdbMap.has(lp.id))
+            .sort(byNewest);
+
+          // Built-in defaults overlaid with live RTDB edits (or local edits if not yet in RTDB)
+          const mergedDefaults = defaults.map((d) => rtdbMap.get(d.id) || localMap.get(d.id) || d);
+          const combined = [...customLocal, ...customRtdb, ...mergedDefaults];
           writeProductsCache(combined);
           setProducts(combined);
         } else {
-          // If RTDB is empty, seed default items combined with any locally created products
-          const localItems = loadLocalProducts();
-          const defaults = DEFAULT_GROCERY_PRODUCTS.map((p) => normalizeProductData(p.id, p));
-          const localCustom = localItems.filter((lp) => !defaults.some((dp) => dp.id === lp.id));
-          const combined = [...localCustom, ...defaults];
+          // If RTDB is empty, preserve any local overrides on defaults alongside custom local products
+          const customLocal = localItems
+            .filter((lp) => !defaultIds.has(lp.id))
+            .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+          const mergedDefaults = defaults.map((d) => localMap.get(d.id) || d);
+          const combined = [...customLocal, ...mergedDefaults];
           writeProductsCache(combined);
           setProducts(combined);
         }
@@ -908,8 +947,8 @@ export function ProductProvider({ children }) {
 
   // Add Product (Admin)
   const addProduct = async (productData, imageFiles = []) => {
-    setLoading(true);
     setError(null);
+    const nowIso = new Date().toISOString();
     try {
       const productsRef = rtdbRef(realtimeDb, 'products');
       const newProductRef = push(productsRef);
@@ -938,17 +977,25 @@ export function ProductProvider({ children }) {
 
       const normalized = normalizeProductData(productId, {
         ...productData,
+        createdAt: productData.createdAt || nowIso,
+        updatedAt: nowIso,
         imageDatas: imageDatas.length > 0 ? imageDatas : [productData.imageUrl || 'https://via.placeholder.com/400x400?text=AgriMart'],
+      });
+      const rtdbPayload = sanitizeForRtdb(normalized);
+
+      setProducts((prev) => {
+        const next = [normalized, ...prev.filter((p) => p.id !== normalized.id)];
+        saveLocalProducts(next);
+        writeProductsCache(next);
+        return next;
       });
 
       await withTimeout(
-        set(newProductRef, normalized),
+        set(newProductRef, rtdbPayload),
         DB_TIMEOUT_MS,
         'Save to Realtime Database timed out. Saved locally.'
       );
 
-      const next = [normalized, ...products];
-      setProducts(next);
       return normalized;
     } catch (err) {
       console.warn('Realtime Database fallback for addProduct:', err);
@@ -976,85 +1023,87 @@ export function ProductProvider({ children }) {
 
       const localProduct = normalizeProductData(localId, {
         ...productData,
+        createdAt: productData.createdAt || nowIso,
+        updatedAt: nowIso,
         imageDatas: imageDatas.length > 0 ? imageDatas : [productData.imageUrl || 'https://via.placeholder.com/400x400?text=AgriMart'],
       });
 
-      const next = [localProduct, ...products];
-      saveLocalProducts(next);
-      setProducts(next);
+      setProducts((prev) => {
+        const next = [localProduct, ...prev];
+        saveLocalProducts(next);
+        writeProductsCache(next);
+        return next;
+      });
       return localProduct;
-    } finally {
-      setLoading(false);
     }
   };
 
   // Edit Product (Admin)
   const editProduct = async (productId, productData, imageFiles = []) => {
-    setLoading(true);
     setError(null);
-    try {
-      const existing = products.find((p) => p.id === productId);
-      let imageDatas = [];
+    const existing = products.find((p) => p.id === productId);
+    let imageDatas = [];
 
-      if (Array.isArray(imageFiles) && imageFiles.length > 0) {
-        for (const file of imageFiles.slice(0, 3)) {
-          try {
-            const compressed = await compressImage(file);
-            imageDatas.push(compressed);
-          } catch {
-            imageDatas.push(await fileToDataUrl(file));
-          }
+    if (Array.isArray(imageFiles) && imageFiles.length > 0) {
+      for (const file of imageFiles.slice(0, 3)) {
+        try {
+          const compressed = await compressImage(file);
+          imageDatas.push(compressed);
+        } catch {
+          imageDatas.push(await fileToDataUrl(file));
         }
-      } else if (Array.isArray(productData.imageDatas) && productData.imageDatas.length > 0) {
-        imageDatas = [...productData.imageDatas];
-      } else if (existing?.imageDatas && existing.imageDatas.length > 0) {
-        imageDatas = [...existing.imageDatas];
-      } else if (productData.imageUrl || existing?.imageUrl) {
-        imageDatas = [productData.imageUrl || existing.imageUrl];
       }
+    } else if (Array.isArray(productData.imageDatas) && productData.imageDatas.length > 0) {
+      imageDatas = [...productData.imageDatas];
+    } else if (existing?.imageDatas && existing.imageDatas.length > 0) {
+      imageDatas = [...existing.imageDatas];
+    } else if (productData.imageUrl || existing?.imageUrl) {
+      imageDatas = [productData.imageUrl || existing.imageUrl];
+    }
 
-      imageDatas = Array.from(new Set(imageDatas.filter(Boolean))).slice(0, 3);
-      if (imageDatas.length >= 2 && imageDatas[0] === imageDatas[1]) {
-        imageDatas.splice(1, 1);
-      }
+    imageDatas = Array.from(new Set(imageDatas.filter(Boolean))).slice(0, 3);
+    if (imageDatas.length >= 2 && imageDatas[0] === imageDatas[1]) {
+      imageDatas.splice(1, 1);
+    }
 
-      const updated = normalizeProductData(productId, {
-        ...existing,
-        ...productData,
-        imageDatas,
-        updatedAt: new Date().toISOString(),
-      });
+    const updated = normalizeProductData(productId, {
+      ...existing,
+      ...productData,
+      imageDatas,
+      updatedAt: new Date().toISOString(),
+    });
 
+    // Update local state + cache in-place immediately so cards stay stationary with zero skeleton flash
+    setProducts((prev) => {
+      const next = prev.map((p) => (p.id === productId ? updated : p));
+      saveLocalProducts(next);
+      writeProductsCache(next);
+      return next;
+    });
+
+    try {
+      const rtdbPayload = sanitizeForRtdb(updated);
       await withTimeout(
-        update(rtdbRef(realtimeDb, `products/${productId}`), updated),
+        update(rtdbRef(realtimeDb, `products/${productId}`), rtdbPayload),
         DB_TIMEOUT_MS,
         'Update timed out.'
       );
-
-      const next = products.map((p) => (p.id === productId ? updated : p));
-      setProducts(next);
       return updated;
     } catch (err) {
       console.warn('Realtime Database fallback for editProduct:', err);
-      const existing = products.find((p) => p.id === productId);
-      const updated = normalizeProductData(productId, {
-        ...existing,
-        ...productData,
-        updatedAt: new Date().toISOString(),
-      });
-      const next = products.map((p) => (p.id === productId ? updated : p));
-      saveLocalProducts(next);
-      setProducts(next);
       return updated;
-    } finally {
-      setLoading(false);
     }
   };
 
   // Delete Product (Admin)
   const deleteProduct = async (productId) => {
-    setLoading(true);
     setError(null);
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== productId);
+      saveLocalProducts(next);
+      writeProductsCache(next);
+      return next;
+    });
     try {
       await withTimeout(
         remove(rtdbRef(realtimeDb, `products/${productId}`)),
@@ -1064,10 +1113,6 @@ export function ProductProvider({ children }) {
     } catch (err) {
       console.warn('RTDB remove fallback:', err);
     }
-    const next = products.filter((p) => p.id !== productId);
-    saveLocalProducts(next);
-    setProducts(next);
-    setLoading(false);
   };
 
   // Wishlist Functions
