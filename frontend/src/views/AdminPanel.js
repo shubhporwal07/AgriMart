@@ -27,6 +27,7 @@ import AnnouncementManager from '../components/AnnouncementManager';
 import AdminCouponManager from '../components/AdminCouponManager';
 import AdminHomeShowcaseManager from '../components/AdminHomeShowcaseManager';
 import Toast from '../components/Toast';
+import BrandLogo from '../components/BrandLogo';
 import { TableSkeleton } from '../components/SkeletonLoader';
 import { useProducts } from '../contexts/ProductContext';
 import { db, realtimeDb } from '../config/firebase';
@@ -1127,8 +1128,8 @@ export default function AdminPanel({ onLogout }) {
       <div className="min-h-screen lg:pl-72">
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col border-r border-[#CBD5E1]/20 bg-[#0B1B30] px-6 py-7 text-white shadow-2xl lg:flex">
           <div className="mb-8 flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-[#FF9F43] shadow-inner shrink-0">
-              <span className="material-symbols-outlined text-[26px]">potted_plant</span>
+            <div className="h-11 w-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner shrink-0 overflow-hidden">
+              <BrandLogo className="w-9 h-9" showBadge={false} />
             </div>
             <div>
               <p className="font-headline text-lg font-extrabold leading-tight text-white">AGRIMART</p>

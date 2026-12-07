@@ -8,6 +8,7 @@ import { useProducts } from '../contexts/ProductContext';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LocationSelectorModal from './LocationSelectorModal';
+import BrandLogo from './BrandLogo';
 import { ChevronDown, Sprout, FlaskConical } from 'lucide-react';
 import { dropdownVariants, backdropVariants, EASE, buttonTap, iconTap } from '../utils/motion';
 
@@ -174,9 +175,7 @@ export default function Navbar() {
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             <Link href="/" prefetch={true} className="flex items-center gap-2 group">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0B1B30] flex items-center justify-center text-[#FF9F43] shadow-sm transition-transform duration-150 ease-out group-hover:scale-[1.04]">
-                <span className="material-symbols-outlined text-[20px] sm:text-[24px]">potted_plant</span>
-              </div>
+              <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9 shadow-sm rounded-[11px] transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
               <span className="font-headline text-lg sm:text-2xl text-[#0B1B30] tracking-tight font-extrabold flex items-center">
                 Agri<span className="text-[#FF9F43]">Mart</span>
               </span>

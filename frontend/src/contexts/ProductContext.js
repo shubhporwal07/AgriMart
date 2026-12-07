@@ -917,7 +917,7 @@ export function ProductProvider({ children }) {
 
       let imageDatas = [];
       if (Array.isArray(imageFiles) && imageFiles.length > 0) {
-        for (const file of imageFiles) {
+        for (const file of imageFiles.slice(0, 3)) {
           try {
             const compressed = await compressImage(file);
             imageDatas.push(compressed);
@@ -931,7 +931,7 @@ export function ProductProvider({ children }) {
         imageDatas = [productData.imageUrl || productData.imageData];
       }
 
-      imageDatas = Array.from(new Set(imageDatas.filter(Boolean)));
+      imageDatas = Array.from(new Set(imageDatas.filter(Boolean))).slice(0, 3);
       if (imageDatas.length >= 2 && imageDatas[0] === imageDatas[1]) {
         imageDatas.splice(1, 1);
       }
@@ -955,7 +955,7 @@ export function ProductProvider({ children }) {
       const localId = `local_${Date.now()}`;
       let imageDatas = [];
       if (Array.isArray(imageFiles) && imageFiles.length > 0) {
-        for (const file of imageFiles) {
+        for (const file of imageFiles.slice(0, 3)) {
           try {
             const compressed = await compressImage(file);
             imageDatas.push(compressed);
@@ -969,7 +969,7 @@ export function ProductProvider({ children }) {
         imageDatas = [productData.imageUrl || productData.imageData];
       }
 
-      imageDatas = Array.from(new Set(imageDatas.filter(Boolean)));
+      imageDatas = Array.from(new Set(imageDatas.filter(Boolean))).slice(0, 3);
       if (imageDatas.length >= 2 && imageDatas[0] === imageDatas[1]) {
         imageDatas.splice(1, 1);
       }
@@ -997,7 +997,7 @@ export function ProductProvider({ children }) {
       let imageDatas = [];
 
       if (Array.isArray(imageFiles) && imageFiles.length > 0) {
-        for (const file of imageFiles) {
+        for (const file of imageFiles.slice(0, 3)) {
           try {
             const compressed = await compressImage(file);
             imageDatas.push(compressed);
@@ -1013,7 +1013,7 @@ export function ProductProvider({ children }) {
         imageDatas = [productData.imageUrl || existing.imageUrl];
       }
 
-      imageDatas = Array.from(new Set(imageDatas.filter(Boolean)));
+      imageDatas = Array.from(new Set(imageDatas.filter(Boolean))).slice(0, 3);
       if (imageDatas.length >= 2 && imageDatas[0] === imageDatas[1]) {
         imageDatas.splice(1, 1);
       }

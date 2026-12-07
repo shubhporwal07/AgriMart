@@ -8,6 +8,7 @@ import { validateEmail } from '../utils/validators';
 import { buttonTap, EASE } from '../utils/motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import FeedbackWidget from './FeedbackWidget';
+import BrandLogo from './BrandLogo';
 
 const normalizeMobile = (value) => {
   const compact = value.replace(/[\s\-()]/g, '');
@@ -110,10 +111,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#E5DFD3]">
           {/* Brand Info */}
           <div className="flex flex-col items-start gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#0B1B30] flex items-center justify-center text-[#FF9F43] shadow-sm">
-                <span className="material-symbols-outlined text-[24px]">potted_plant</span>
-              </div>
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <BrandLogo className="w-9 h-9 shadow-sm rounded-[11px] transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
               <span className="font-headline text-2xl text-[#0B1B30] font-extrabold">
                 Agri<span className="text-[#FF9F43]">Mart</span>
               </span>

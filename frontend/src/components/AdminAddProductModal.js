@@ -59,8 +59,11 @@ export default function AdminAddProductModal({
     imageUrl: '',
   });
 
+  const MAX_PRODUCT_IMAGES = 3;
+
   const [imageFiles, setImageFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
+  const [imageNotice, setImageNotice] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -93,7 +96,9 @@ export default function AdminAddProductModal({
         activeNutrient: editProduct.nutritionalFacts?.['Active Nutrient / Solubility'] || editProduct.nutritionalFacts?.['Dietary Fiber'] || '100% Active',
         imageUrl: editProduct.imageUrl || '',
       });
-      const existingImages = editProduct.imageDatas || (editProduct.imageData ? [editProduct.imageData] : []);
+      const existingImages = (
+        editProduct.imageDatas || (editProduct.imageData ? [editProduct.imageData] : [])
+      ).slice(0, MAX_PRODUCT_IMAGES);
       setImagePreviews(existingImages);
     } else {
       setFormData({
@@ -126,6 +131,7 @@ export default function AdminAddProductModal({
       setImagePreviews([]);
     }
     setImageFiles([]);
+    setImageNotice('');
     setError('');
     setSuccess('');
   }, [editProduct, isOpen]);
@@ -164,22 +170,45 @@ export default function AdminAddProductModal({
   };
 
   const handleImageChange = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      setImageFiles((prev) => [...prev, ...files]);
-      files.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          setImagePreviews((prev) => [...prev, ev.target.result]);
-        };
-        reader.readAsDataURL(file);
-      });
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const remainingSlots = Math.max(0, MAX_PRODUCT_IMAGES - imagePreviews.length);
+    if (remainingSlots === 0) {
+      setImageNotice(`Maximum ${MAX_PRODUCT_IMAGES} images allowed per product. Remove a photo first to upload another.`);
+      return;
     }
+
+    const acceptedFiles = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      setImageNotice(
+        `Limit is ${MAX_PRODUCT_IMAGES} images per product. Added ${acceptedFiles.length} image${acceptedFiles.length === 1 ? '' : 's'}.`
+      );
+    } else {
+      setImageNotice('');
+    }
+
+    setImageFiles((prev) => [...prev, ...acceptedFiles].slice(0, MAX_PRODUCT_IMAGES));
+    acceptedFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        setImagePreviews((prev) =>
+          prev.length >= MAX_PRODUCT_IMAGES ? prev : [...prev, ev.target.result]
+        );
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
   const removeImage = (index) => {
+    const existingCount = Math.max(0, imagePreviews.length - imageFiles.length);
     setImagePreviews((prev) => prev.filter((_, i) => i !== index));
-    setImageFiles((prev) => prev.filter((_, i) => i !== index));
+    if (index >= existingCount) {
+      const fileIndex = index - existingCount;
+      setImageFiles((prev) => prev.filter((_, i) => i !== fileIndex));
+    }
+    setImageNotice('');
   };
 
   const handleSubmit = async (e) => {
@@ -207,6 +236,13 @@ export default function AdminAddProductModal({
         ? formData.highlights.split('\n').map((s) => s.trim()).filter(Boolean)
         : ['High germination rate (>85% lab tested)', 'Seed Act 1966 & FCO 1985 certified', 'Direct-to-farm dispatch'];
 
+      if (imagePreviews.length > MAX_PRODUCT_IMAGES) {
+        setError(`You can upload up to ${MAX_PRODUCT_IMAGES} images per product.`);
+        setLoading(false);
+        return;
+      }
+
+      const cappedPreviews = imagePreviews.slice(0, MAX_PRODUCT_IMAGES);
       const payload = {
         name: formData.name,
         category: formData.category,
@@ -234,9 +270,9 @@ export default function AdminAddProductModal({
           'Crop Season': formData.season,
           'Active Nutrient / Solubility': formData.activeNutrient,
         },
-        imageUrl: formData.imageUrl || (imagePreviews[0] || ''),
-        imageData: imagePreviews[0] || '',
-        imageDatas: imagePreviews,
+        imageUrl: formData.imageUrl || (cappedPreviews[0] || ''),
+        imageData: cappedPreviews[0] || '',
+        imageDatas: cappedPreviews,
       };
 
       if (editProduct) {
@@ -792,10 +828,21 @@ export default function AdminAddProductModal({
 
             {/* Step 5: Images */}
             <div className="space-y-4">
-              <h3 className="font-headline text-xs font-extrabold text-[#142B4A] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
-                <span className="material-symbols-outlined text-[16px] text-[#FF9F43]">image</span>
-                <span>5. Product Studio Visuals</span>
-              </h3>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 className="font-headline text-xs font-extrabold text-[#142B4A] uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-[#FF9F43]">image</span>
+                  <span>5. Product Studio Visuals</span>
+                </h3>
+                <span
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    imagePreviews.length >= MAX_PRODUCT_IMAGES
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                  }`}
+                >
+                  {imagePreviews.length} / {MAX_PRODUCT_IMAGES} images
+                </span>
+              </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -812,27 +859,50 @@ export default function AdminAddProductModal({
               </div>
 
               {/* File upload */}
-              <div className="p-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#142B4A] transition-colors text-center bg-[#F7F9FC]">
+              <div
+                className={`p-4 rounded-2xl border-2 border-dashed transition-colors text-center ${
+                  imagePreviews.length >= MAX_PRODUCT_IMAGES
+                    ? 'border-slate-200 bg-slate-100/70 opacity-70'
+                    : 'border-slate-300 hover:border-[#142B4A] bg-[#F7F9FC]'
+                }`}
+              >
                 <input
                   type="file"
                   multiple
                   accept="image/*"
+                  disabled={imagePreviews.length >= MAX_PRODUCT_IMAGES}
                   onChange={handleImageChange}
                   id="agri-image-upload"
                   className="hidden"
                 />
-                <label htmlFor="agri-image-upload" className="cursor-pointer flex flex-col items-center">
+                <label
+                  htmlFor="agri-image-upload"
+                  className={`flex flex-col items-center ${
+                    imagePreviews.length >= MAX_PRODUCT_IMAGES ? 'cursor-not-allowed' : 'cursor-pointer'
+                  }`}
+                >
                   <span className="material-symbols-outlined text-[32px] text-[#142B4A] mb-1">
-                    cloud_upload
+                    {imagePreviews.length >= MAX_PRODUCT_IMAGES ? 'photo_library' : 'cloud_upload'}
                   </span>
                   <span className="text-xs font-bold text-[#142B4A]">
-                    Click to upload seed or fertilizer packaging photos
+                    {imagePreviews.length >= MAX_PRODUCT_IMAGES
+                      ? `Maximum ${MAX_PRODUCT_IMAGES} images reached`
+                      : 'Click to upload seed or fertilizer packaging photos'}
                   </span>
                   <span className="text-[11px] text-[#5A6B82] mt-0.5">
-                    JPEG, PNG, WebP supported (auto-optimized for fast farm portal loading)
+                    {imagePreviews.length >= MAX_PRODUCT_IMAGES
+                      ? 'Remove a photo below to upload a replacement'
+                      : `Up to ${MAX_PRODUCT_IMAGES} images max • JPEG, PNG, WebP supported`}
                   </span>
                 </label>
               </div>
+
+              {imageNotice && (
+                <p role="alert" className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-amber-600">info</span>
+                  <span>{imageNotice}</span>
+                </p>
+              )}
 
               {/* Previews */}
               {imagePreviews.length > 0 && (

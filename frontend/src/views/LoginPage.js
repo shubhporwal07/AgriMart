@@ -23,6 +23,7 @@ import {
 import { auth, db } from '../config/firebase';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import Toast from '../components/Toast';
+import BrandLogo from '../components/BrandLogo';
 import { getFirebaseErrorMessage } from '../utils/validators';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -373,9 +374,7 @@ export default function LoginPage({ onAdminLogin }) {
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5 transition hover:opacity-90 group">
-              <div className="w-9 h-9 rounded-xl bg-[#0B1B30] flex items-center justify-center text-[#FF9F43] shadow-sm transition-transform duration-150 ease-out group-hover:scale-[1.04]">
-                <span className="material-symbols-outlined text-[22px]">potted_plant</span>
-              </div>
+              <BrandLogo className="w-9 h-9 shadow-sm rounded-[11px] transition-transform duration-150 ease-out group-hover:scale-[1.04]" />
               <div>
                 <span className="text-xl font-extrabold tracking-tight text-[#0B1B30] block leading-none">
                   Agri<span className="text-[#FF9F43]">Mart</span>

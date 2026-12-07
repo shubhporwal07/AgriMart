@@ -12,8 +12,8 @@ export const metadata = {
   title: 'AgriMart - High-Yield Seeds, Certified Fertilizers & Farm Inputs',
   description: 'Government-certified hybrid seeds, pure organic vermicompost, NPK fertilizers, bio-fungicides, and foliar crop stimulants delivered direct to your farm.',
   icons: {
-    icon: '/images/icon.png',
-    apple: '/images/icon.png',
+    icon: '/images/agrimart-icon.svg',
+    apple: '/images/agrimart-icon.svg',
   },
 };
 

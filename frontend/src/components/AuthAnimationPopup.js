@@ -6,6 +6,7 @@ import { Check, X, LogOut, ShieldCheck, Sprout, UserCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { buttonTap, iconTap } from '../utils/motion';
+import BrandLogo from './BrandLogo';
 
 export default function AuthAnimationPopup() {
   const pathname = usePathname();
@@ -159,9 +160,7 @@ export default function AuthAnimationPopup() {
                       <Check className="w-8 h-8 text-white stroke-[3]" />
                     </motion.div>
                   ) : (
-                    <span className="material-symbols-outlined text-[32px] animate-pulse">
-                      potted_plant
-                    </span>
+                    <BrandLogo className="w-10 h-10 animate-pulse" showBadge={false} />
                   )}
                 </div>
               </div>
